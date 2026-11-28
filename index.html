@@ -1,0 +1,3415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المستذئبين، الدومينو، لودو — الردهة وإدارة الرومات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-card: rgba(18, 27, 46, 0.94);
+      --border-subtle: rgba(148, 163, 184, 0.28);
+      --gold: #fbbf24;
+      --gold-deep: #b45309;
+      --emerald: #34d399;
+      --violet: #a855f7;
+      --violet-bright: #d8b4fe;
+      --cyan: #22d3ee;
+      --rose: #fb7185;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      max-width: 100vw;
+      overflow-x: hidden;
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(56, 189, 248, 0.16) 0%, rgba(15, 23, 42, 0.6) 45%, rgba(7, 11, 20, 0.98) 100%),
+        linear-gradient(180deg, #091224 0%, #0f1b33 50%, #070b14 100%);
+      color: var(--text-main);
+    }
+
+    .ambient-stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none !important;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 18%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1.5px 1.5px at 78% 12%, rgba(186,230,253,0.5), transparent),
+        radial-gradient(2px 2px at 88% 34%, rgba(251,191,36,0.35), transparent),
+        radial-gradient(1.5px 1.5px at 26% 42%, rgba(216,180,254,0.35), transparent);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 12px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 5;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-pill {
+      flex: 1 1 200px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #3f181c 0%, #241016 60%, #160a0e 100%);
+      border: 2px solid var(--gold-deep);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      text-align: right;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .player-pill:hover { border-color: var(--gold); transform: translateY(-1px); }
+
+    .avatar-box {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .avatar-frame-none { border-color: rgba(251, 191, 36, 0.55); }
+    .avatar-frame-vip { border-color: #facc15; box-shadow: 0 0 14px rgba(250, 204, 21, 0.65); }
+    .avatar-frame-rainbow {
+      border: 3px solid transparent;
+      background:
+        linear-gradient(#0f172a, #0f172a) padding-box,
+        conic-gradient(#ff2a85, #ffbe0b, #00f5d4, #8338ec, #ff2a85) border-box;
+      animation: spinHue 3.2s linear infinite;
+    }
+    .avatar-frame-lightning {
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85), inset 0 0 8px rgba(250, 204, 21, 0.45);
+    }
+    .avatar-frame-capture {
+      border-color: #e879f9;
+      box-shadow: 0 0 16px rgba(232, 121, 249, 0.8);
+    }
+
+    @keyframes spinHue {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    .profile-modal-frame-none { border: 1px solid rgba(168, 85, 247, 0.4); }
+    .profile-modal-frame-gold500 { border: 2px solid #fbbf24; box-shadow: 0 0 28px rgba(251, 191, 36, 0.45); }
+    .profile-modal-frame-storm500 { border: 2px solid #22d3ee; box-shadow: 0 0 28px rgba(34, 211, 238, 0.45); }
+
+    .player-meta { min-width: 0; flex: 1; }
+    .player-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .player-name {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-name.vip-gold-name {
+      color: #fde047;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+    }
+
+    .vip-chip {
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      color: #1e1b4b;
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .currency-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+    .coin-pill, .diamond-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .coin-pill { border: 1px solid rgba(251, 191, 36, 0.45); color: #fde047; }
+    .diamond-pill { border: 1px solid rgba(34, 211, 238, 0.45); color: #67e8f9; }
+
+    .quick-profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 62px;
+      padding: 0 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #3f181c 0%, #241016 60%, #160a0e 100%);
+      border: 2px solid var(--gold-deep);
+      color: #fff;
+      flex-shrink: 0;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .quick-profile-btn:hover { border-color: var(--gold); }
+
+    .diamond-gem-icon {
+      width: 13px;
+      height: 13px;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .friends-circle-btn {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #334155, #0f172a);
+      border: 2px solid rgba(251, 191, 36, 0.75);
+      color: #fff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #e11d48;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-dark);
+    }
+
+    .sub-header-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .unified-online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: 13px;
+      color: #fff;
+    }
+
+    .green-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      display: inline-block;
+    }
+
+    .pill-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      color: #f3e8ff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .pill-action-btn:hover { background: rgba(51, 65, 85, 0.98); }
+
+    .brand-hero { text-align: center; padding: 4px 0 2px; }
+    .brand-title {
+      margin: 0;
+      font-family: 'Cairo', 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: clamp(26px, 6.8vw, 36px);
+      line-height: 1.15;
+      color: #e0f2fe;
+      text-shadow: 0 3px 0 #1e3a8a, 0 7px 18px rgba(0, 0, 0, 0.85);
+    }
+    .brand-sub {
+      margin-top: 4px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #bae6fd;
+    }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 420px) {
+      .lobby-grid { grid-template-columns: 1fr; }
+    }
+
+    .left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .glass-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 12px;
+      color: #fff;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: inherit;
+      width: 100%;
+    }
+    .glass-tile:hover { border-color: var(--gold); transform: translateY(-1px); }
+
+    .all-games-card {
+      background: linear-gradient(165deg, rgba(107, 33, 168, 0.9) 0%, rgba(59, 7, 100, 0.96) 60%, rgba(24, 14, 48, 0.98) 100%);
+      border: 2px solid var(--violet-bright);
+      border-radius: 24px;
+      padding: 12px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 0 26px rgba(168, 85, 247, 0.42);
+      font-family: inherit;
+      width: 100%;
+    }
+    .all-games-card:hover { box-shadow: 0 0 34px rgba(216, 180, 254, 0.6); transform: translateY(-1px); }
+
+    .showcase-art {
+      width: 100%;
+      flex: 1;
+      min-height: 124px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px;
+      font-size: 30px;
+    }
+
+    .bottom-dock {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dock-btn {
+      flex: 1 1 130px;
+      height: 68px;
+      padding: 8px 12px;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .dock-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+
+    /* الروم المباشر */
+    .room-panel {
+      background: var(--bg-card);
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .circle-arena {
+      position: relative;
+      width: 100%;
+      height: 315px;
+      border-radius: 22px;
+      background: radial-gradient(circle, rgba(30, 41, 59, 0.9) 0%, rgba(10, 15, 28, 0.98) 75%);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      overflow: hidden;
+    }
+
+    .circle-center-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 118px;
+      height: 118px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid rgba(251, 191, 36, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      font-size: 11px;
+    }
+
+    .circle-seat {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 84px;
+      text-align: center;
+    }
+
+    .domino-cross-arena {
+      display: grid;
+      grid-template-columns: 94px 1fr 94px;
+      grid-template-rows: auto 130px auto;
+      gap: 8px;
+      align-items: center;
+      justify-items: center;
+      padding: 10px;
+      border-radius: 22px;
+      background: rgba(12, 22, 38, 0.94);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+    }
+    .domino-top { grid-column: 2; grid-row: 1; }
+    .domino-left { grid-column: 1; grid-row: 2; }
+    .domino-board-center {
+      grid-column: 2;
+      grid-row: 2;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: rgba(6, 78, 59, 0.48);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #a7f3d0;
+      text-align: center;
+      padding: 6px;
+    }
+    .domino-right { grid-column: 3; grid-row: 2; }
+    .domino-bottom { grid-column: 2; grid-row: 3; }
+
+    .ludo-square-arena {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 10px;
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+    }
+    .ludo-corner {
+      border-radius: 16px;
+      padding: 10px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .seat-card {
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      padding: 6px;
+      width: 100%;
+      user-select: none;
+      cursor: pointer;
+    }
+    .seat-card:hover { border-color: var(--gold); }
+
+    .owner-star-badge {
+      position: absolute;
+      top: -8px;
+      left: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .room-phase-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .room-phase-banner.morning {
+      background: rgba(120, 53, 15, 0.52);
+      border: 1px solid rgba(251, 191, 36, 0.58);
+      color: #fef08a;
+    }
+    .room-phase-banner.night {
+      background: rgba(30, 27, 75, 0.95);
+      border: 1px solid rgba(129, 140, 248, 0.7);
+      color: #c7d2fe;
+    }
+
+    .room-dual-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(2, 6, 23, 0.78);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .room-dual-tab-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: rgba(30, 41, 59, 0.7);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .room-dual-tab-btn.active {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: #fff;
+      border-color: rgba(216, 180, 254, 0.75);
+    }
+
+    .room-panel-box {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .room-chat-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .room-system-msg {
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .room-system-msg.night { background: rgba(30, 27, 75, 0.94); border: 1px solid rgba(129, 140, 248, 0.55); color: #c7d2fe; }
+    .room-system-msg.day { background: rgba(120, 53, 15, 0.52); border: 1px solid rgba(251, 191, 36, 0.55); color: #fef08a; }
+    .room-system-msg.info { background: rgba(30, 41, 59, 0.88); border: 1px solid rgba(52, 211, 153, 0.38); color: #a7f3d0; }
+
+    .room-player-msg {
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 12px;
+    }
+    .room-player-msg.mine {
+      background: rgba(109, 40, 217, 0.42);
+      border-color: rgba(196, 181, 253, 0.48);
+    }
+
+    /* النوافذ المنبثقة — مغلقة تماماً عند عدم التفعيل حتى لا تعترض النقر */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open {
+      display: flex !important;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      background: #0f172a;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      background: rgba(2, 6, 23, 0.8);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .modal-title { margin: 0; font-size: 15px; font-weight: 900; color: #fff; }
+
+    .modal-body {
+      padding: 14px 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .longpress-menu {
+      position: fixed;
+      z-index: 1050;
+      min-width: 210px;
+      background: #0f172a;
+      border: 2px solid #fbbf24;
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .longpress-menu.open { display: flex !important; }
+
+    .room-reaction-pop {
+      position: absolute;
+      top: -14px;
+      right: -10px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #fde047;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 16px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 12px;
+      border-radius: 12px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      color: #fff;
+      background: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #0f172a; }
+    .btn-emerald { background: #059669; color: #fff; }
+    .btn-violet { background: #7c3aed; color: #fff; }
+    .btn-rose { background: #be123c; color: #fff; }
+    .btn-ghost { background: rgba(30, 41, 59, 0.9); border-color: rgba(148, 163, 184, 0.35); }
+
+    /* لوحة إعدادات اللعبة المستوحاة من Werewolf Online */
+    .wwo-settings-panel {
+      background: #13545c;
+      border: 2px solid #2dd4bf;
+      border-radius: 18px;
+      padding: 12px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wwo-param-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 420px) {
+      .wwo-param-grid { grid-template-columns: 1fr; }
+    }
+
+    .wwo-param-card {
+      background: rgba(9, 44, 50, 0.86);
+      border: 1px solid rgba(45, 212, 191, 0.38);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .wwo-param-label {
+      font-size: 11px;
+      font-weight: 900;
+      color: #f0fdfa;
+    }
+
+    .wwo-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .wwo-step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: #3f181c;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .wwo-step-btn:hover { background: #7f1d1d; border-color: #fde047; }
+
+    .wwo-step-val {
+      flex: 1;
+      min-width: 64px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      background: #071921;
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: 12px;
+      color: #fde047;
+    }
+
+    .wwo-night-role-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(7, 25, 33, 0.88);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      flex-wrap: wrap;
+    }
+
+    .wwo-roles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .wwo-role-box {
+      position: relative;
+      background: rgba(8, 36, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .wwo-info-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: 11px;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wwo-role-art {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .wwo-event-row {
+      background: #7f1d1d;
+      border: 1px solid #fca5a5;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vip-role-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 420px) {
+      .vip-role-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .vip-role-tile {
+      border-radius: 12px;
+      padding: 8px 4px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(30, 41, 59, 0.9);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+    }
+    .vip-role-tile.selected {
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.7);
+    }
+
+    .vip-emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 10px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .vip-emoji-btn {
+      font-size: 26px;
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--gold); }
+
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(2, 6, 23, 0.72);
+      padding: 5px;
+      border-radius: 14px;
+    }
+    .tab-btn {
+      flex: 1 1 auto;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .tab-btn.active { background: #7c3aed; color: #fff; }
+
+    .info-box {
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .toast-banner {
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(6, 95, 70, 0.96);
+      border: 1px solid rgba(52, 211, 153, 0.7);
+      color: #ecfdf5;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-stars" aria-hidden="true"></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <button type="button" class="player-pill" onclick="window.AppUI.openAvatars()" title="صوري الرمزية">
+        <div id="headerAvatarBox" class="avatar-box avatar-frame-none">🦊</div>
+        <div class="player-meta">
+          <div class="player-name-row">
+            <span id="headerPlayerName" class="player-name">MAZEN_DZ_23</span>
+            <span id="headerVipBadge" class="vip-chip" style="display:none;">VIP</span>
+          </div>
+          <div class="currency-row">
+            <span class="coin-pill">🪙 <span id="headerCoins">265</span></span>
+            <span class="diamond-pill">💎 <span id="headerDiamonds">40</span></span>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="quick-profile-btn" onclick="window.AppUI.openProfile()" title="الملف الشخصي والإحصائيات">
+        <span class="diamond-gem-icon"></span>
+        <span>الملف</span>
+      </button>
+
+      <button type="button" class="friends-circle-btn" onclick="window.AppUI.openFriends('friends')" aria-label="الأصدقاء والإشعارات">
+        <span>👥</span>
+        <span id="friendsBadge" class="notif-badge">2</span>
+      </button>
+    </header>
+
+    <!-- العداد الموحد والمهام -->
+    <div class="sub-header-strip">
+      <div class="unified-online-badge" title="متصل الآن في الخادم">
+        <span class="green-dot"></span>
+        <span>متصل الآن: <span id="topUnifiedOnlineCount">39</span></span>
+      </div>
+
+      <button type="button" class="pill-action-btn" onclick="window.AppUI.openQuests('daily')">
+        🎯 المهام اليومية والأسبوعية
+      </button>
+    </div>
+
+    <div id="lobbyToastSlot"></div>
+
+    <!-- الردهة الرئيسية -->
+    <div id="lobbyContainer" style="display:flex; flex-direction:column; gap:12px;">
+      <section class="brand-hero">
+        <h1 class="brand-title">المستذئبين، الدومينو، لودو</h1>
+        <div class="brand-sub">🐺 ردهة الألعاب وإدارة الرومات 🎲🁣</div>
+      </section>
+
+      <main class="lobby-grid">
+        <div class="left-stack">
+          <button type="button" class="glass-tile" onclick="window.AppUI.openOnline()">
+            <div>
+              <div style="font-weight:800; font-size:13px;">اللاعبون المتصلون</div>
+              <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">
+                <span class="green-dot" style="width:7px; height:7px;"></span> متصل الآن بالخادم
+              </div>
+            </div>
+            <span id="cardUnifiedOnlineCount" style="font-family:'Inter',sans-serif; font-weight:900; font-size:20px;">39</span>
+          </button>
+
+          <button type="button" class="glass-tile" onclick="window.AppUI.openClan()">
+            <div>
+              <div style="font-weight:800; font-size:13px;">🛡️ العشيرة</div>
+              <div style="font-size:11px; color:#d8b4fe; margin-top:2px;">LoupGarou Pro</div>
+            </div>
+          </button>
+
+          <button type="button" class="glass-tile" onclick="window.AppUI.openShop('avatars')">
+            <div>
+              <div style="font-weight:800; font-size:13px;">🛍️ المتجر</div>
+              <div style="font-size:11px; color:#fde047; margin-top:2px;">صور رمزية وإطارات</div>
+            </div>
+          </button>
+        </div>
+
+        <button type="button" class="all-games-card" onclick="window.AppUI.openGames('werewolf')">
+          <div class="showcase-art">
+            <span>🐺</span>
+            <span>🁣</span>
+            <span>🎲</span>
+          </div>
+          <div style="margin-top:10px;">
+            <div style="font-weight:900; font-size:19px;">الألعاب والرومات</div>
+            <div style="font-size:11px; color:#e9d5ff; margin-top:2px;">
+              المستذئبين • الدومينو • لودو
+            </div>
+          </div>
+        </button>
+      </main>
+
+      <footer class="bottom-dock">
+        <button type="button" class="dock-btn" onclick="window.AppUI.openVip()">
+          <span style="font-size:20px; color:#fde047;">👑</span>
+          <span>VIP والألماس</span>
+        </button>
+        <button type="button" class="dock-btn" onclick="window.AppUI.openLeaderboard()">
+          <span style="font-size:20px; color:#fbbf24;">🏆</span>
+          <span>لوحة الصدارة (50)</span>
+        </button>
+      </footer>
+    </div>
+
+    <!-- عرض الروم المباشر -->
+    <section id="roomContainer" style="display:none; flex-direction:column; gap:12px;">
+      <div class="room-panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-rose" onclick="window.AppUI.leaveRoom()">← مغادرة الروم</button>
+          <div style="text-align:center; flex:1; min-width:140px;">
+            <div id="roomHeaderTitle" style="font-weight:900; font-size:14px; color:#fde047;">اسم الروم</div>
+            <div id="roomHeaderMeta" style="font-size:11px; color:#cbd5e1;">اللعبة • المضيف</div>
+          </div>
+          <button type="button" class="btn btn-violet" onclick="window.AppUI.addSpectator()">+ دخول مشاهد</button>
+        </div>
+
+        <!-- تنبيه المشاهدين -->
+        <div id="spectatorAlertBar" class="room-phase-banner morning" style="display:none;">
+          <div style="font-size:12px; font-weight:800;">
+            👁️ مشاهدون في الروم الآن (<span id="spectatorAlertCount">0</span>)
+          </div>
+          <button type="button" class="btn btn-gold" onclick="window.AppUI.toggleSpectators()">عرض المشاهدين</button>
+        </div>
+
+        <div id="spectatorsDrawer" class="info-box" style="display:none;">
+          <div style="font-weight:900; color:#fde047; margin-bottom:6px;">قائمة المشاهدين داخل الروم:</div>
+          <div id="spectatorsDrawerList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- أدوات الروم وVIP -->
+        <div class="info-box" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span id="roomVipStatusText" style="font-size:11px; color:#cbd5e1;"></span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-gold" onclick="window.AppUI.openRoomSettings('general')">⚙️ إعدادات التحكم بالغرفة</button>
+              <button type="button" class="btn btn-gold" onclick="window.AppUI.openRoleChance()">🎭 فرصة للحصول على دور</button>
+              <button type="button" class="btn btn-violet" onclick="window.AppUI.openRoomEmojis()">😄 رموز VIP</button>
+              <button type="button" class="btn btn-ghost" onclick="window.AppUI.toggleOtherVip()">تبديل عدد VIP بالروم</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- شريط مؤقت النهار وأدوار الليل التلقائي -->
+        <div id="roomPhaseStatusBar" class="room-phase-banner morning">
+          <div id="roomPhaseSummaryText" style="flex:1;">☀️ وقت النهار — النقاش مفتوح للجميع</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span id="roomTimerBadge" class="vip-chip" style="background:#fde047; color:#0f172a; font-size:12px;">00:30</span>
+            <button type="button" class="btn btn-emerald" id="btnStartAutoMatch" onclick="window.AppUI.toggleAutoTimer()" style="padding:5px 9px; font-size:11px;">
+              ⏸ إيقاف المؤقت
+            </button>
+          </div>
+        </div>
+
+        <!-- ساحة اللاعبين -->
+        <div id="roomArenaContainer"></div>
+        <div style="font-size:11px; color:#94a3b8; text-align:center;">
+          💡 اضغط مطولاً (أو انقر) على أي لاعب لفتح: (تعيين دور / طرد من الروم / نقل الملكية)
+        </div>
+
+        <!-- التبويب المزدوج للروم -->
+        <div class="room-dual-tabs" role="tablist">
+          <button type="button" class="room-dual-tab-btn active" id="btnRoomTabManage" onclick="window.AppUI.switchRoomTab('manage')">
+            ⚙️ إدارة الروم والجولات
+          </button>
+          <button type="button" class="room-dual-tab-btn" id="btnRoomTabChat" onclick="window.AppUI.switchRoomTab('chat')">
+            💬 رسائل الروم <span id="roomChatCountBadge" class="vip-chip" style="background:#38bdf8; color:#0f172a;">0</span>
+          </button>
+        </div>
+
+        <div id="roomActiveTabPanel" class="room-panel-box"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- النافذة المنبثقة -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target.id==='modalBackdrop') window.AppUI.closeModal()">
+    <div id="modalCard" class="modal-card profile-modal-frame-none">
+      <div class="modal-head">
+        <h2 id="modalTitle" class="modal-title">العنوان</h2>
+        <button type="button" class="btn btn-rose" onclick="window.AppUI.closeModal()">إغلاق ✕</button>
+      </div>
+      <div id="modalToastSlot" style="padding:10px 16px 0;"></div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- قائمة الضغط المطول / النقر على اللاعب -->
+  <div id="playerLongPressMenu" class="longpress-menu" role="menu">
+    <div id="longPressTargetLabel" style="font-size:12px; font-weight:900; color:#fde047; padding:2px 6px;"></div>
+    <button type="button" class="btn btn-violet" style="width:100%; text-align:right;" onclick="window.AppUI.openAssignRoleForTarget()">
+      🎭 تعيين دور
+    </button>
+    <button type="button" class="btn btn-rose" style="width:100%; text-align:right;" onclick="window.AppUI.kickTargetPlayer()">
+      🚫 طرد من الروم
+    </button>
+    <button type="button" class="btn btn-gold" style="width:100%; text-align:right;" onclick="window.AppUI.transferOwnershipToTarget()">
+      👑 نقل الملكية
+    </button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= الحالة العامة ================= */
+      const state = {
+        onlinePlayersCount: 39,
+        playerName: 'MAZEN_DZ_23',
+        emailMasked: 'M********@G****.COM',
+        joinedDate: '5/5/2025',
+        friendsCountBase: 97,
+        totalPlayHours: 204,
+
+        coins: 265,
+        diamonds: 40,
+
+        hasVip: false,
+        vipDaysLeft: 0,
+        preferredRole: 'المستذئب',
+        otherVipCountInRoom: 0,
+
+        adsWatchedToday: 0,
+        maxAdsPerDay: 5,
+        diamondsPerAd: 10,
+        adCountdownSeconds: 0,
+        adTimerIntervalId: null,
+
+        selectedAvatarId: 'fox',
+        unlockedAvatarIds: ['fox', 'wolf', 'cat', 'owl'],
+        selectedAvatarFrameId: 'frame-none',
+        unlockedAvatarFrameIds: ['frame-none'],
+        selectedProfileFrameId: 'pframe-none',
+        unlockedProfileFrameIds: ['pframe-none'],
+
+        roomReactions: {},
+
+        friendsTab: 'friends',
+        friendSearchText: '',
+        activeChatFriendId: null,
+        sentFriendInvites: [],
+        incomingRequests: [
+          { id: 'req-1', name: 'MOUAYED_LGP_', avatar: '🐺', online: true },
+          { id: 'req-2', name: 'Mina_Werewolf', avatar: '🦊', online: true },
+        ],
+        friends: [
+          {
+            id: 'fr-1',
+            name: 'Takichi_05',
+            avatar: '🦊',
+            status: 'متصل في روم المستذئبين',
+            messages: [
+              { sender: 'them', text: 'أهلاً مازن، ندخل روم المستذئبين ولا الدومينو؟', time: '15:40' },
+              { sender: 'me', text: 'هيا نفتح روم جديدة أو ندخل مع بعض!', time: '15:41' },
+            ],
+          },
+          {
+            id: 'fr-2',
+            name: 'Mahmoud_Dz',
+            avatar: '🐺',
+            status: 'متصل الآن',
+            messages: [
+              { sender: 'them', text: 'جمعت ألماس من المهام اليومية؟', time: '15:20' },
+            ],
+          },
+        ],
+        directoryPlayers: [
+          { id: 'd1', name: 'MAZEN_DZ_23', avatar: '🦊', tag: 'حسابك' },
+          { id: 'd2', name: 'Mina_Night', avatar: '🦉', tag: 'لاعب نشط' },
+          { id: 'd3', name: 'Marwan_Loup', avatar: '🐺', tag: 'لاعب نشط' },
+          { id: 'd4', name: 'Amine_Domino', avatar: '🁣', tag: 'لاعب نشط' },
+          { id: 'd5', name: 'Karim_Ludo', avatar: '🎲', tag: 'لاعب نشط' },
+          { id: 'd6', name: 'Lina_Village', avatar: '🧙‍♀️', tag: 'لاعب نشط' },
+        ],
+
+        questsTab: 'daily',
+        weeklyCycle: 1,
+        dailyQuests: [
+          { id: 'dq1', title: 'أكمل مباراة واحدة في أي لعبة', progress: 1, target: 1, rewardCoins: 60, rewardDiamonds: 5, claimed: false },
+          { id: 'dq2', title: 'أرسل رسالة أو دعوة لصديق', progress: 0, target: 1, rewardCoins: 50, rewardDiamonds: 5, claimed: false },
+        ],
+        rotatingWeeklyQuests: [
+          { id: 'wq3', title: 'العب 3 مباريات هذا الأسبوع', progress: 2, target: 3, rewardCoins: 180, rewardDiamonds: 15, claimed: false },
+          { id: 'wq20', title: 'العب 20 مباراة هذا الأسبوع', progress: 14, target: 20, rewardCoins: 450, rewardDiamonds: 40, claimed: false },
+        ],
+        milestone1000Quest: {
+          title: 'إنجاز 1000 مباراة (مهمة ثابتة)',
+          progress: 998,
+          target: 1000,
+          rewardCoins: 1500,
+          rewardDiamonds: 120,
+          rareAvatarId: 'dragon',
+          specialCaptureBadge: 'لقطة الأساطير النادرة 🎬',
+          claimed: false,
+        },
+        wolfEliminationTierIndex: 0,
+        wolfEliminationTiers: [
+          { target: 20, progress: 18, rewardCoins: 200, rewardDiamonds: 15, bonusText: 'شارة صائد الليل' },
+          { target: 60, progress: 0, rewardCoins: 450, rewardDiamonds: 35, bonusText: 'تأثير دموع القمر' },
+          { target: 100, progress: 0, rewardCoins: 800, rewardDiamonds: 65, bonusText: 'لقب ملك المستذئبين' },
+        ],
+
+        shopTab: 'avatars',
+        selectedGameKey: 'werewolf',
+        currentRoom: null,
+        roomActiveTab: 'manage',
+        roomSettingsTab: 'general',
+        roomPhase: 'morning',
+        activeNightRoleTurn: null,
+        nightTurnQueue: [],
+        roomAutoRunning: false,
+        roomRoundNumber: 1,
+        roomTimeLeftSec: 30,
+        roomTimerIntervalId: null,
+        roomMessages: [],
+        spectators: [],
+        spectatorsDrawerOpen: false,
+        longPressTargetPlayerId: null,
+      };
+
+      /* ================= الكتالوجات ================= */
+      const AVATARS = [
+        { id: 'fox', emoji: '🦊', name: 'ثعلب الغابة', priceCoins: 0, vipOnly: false },
+        { id: 'wolf', emoji: '🐺', name: 'ذئب الليل', priceCoins: 0, vipOnly: false },
+        { id: 'cat', emoji: '🐱', name: 'قط الشفق', priceCoins: 0, vipOnly: false },
+        { id: 'owl', emoji: '🦉', name: 'بومة الحكمة', priceCoins: 0, vipOnly: false },
+        { id: 'skull', emoji: '💀', name: 'جمجمة الظلام', priceCoins: 120, vipOnly: false },
+        { id: 'bear', emoji: '🧸', name: 'دب الأصدقاء', priceCoins: 150, vipOnly: false },
+        { id: 'wizard', emoji: '🧙‍♂️', name: 'ساحر القرية', priceCoins: 200, vipOnly: false },
+        { id: 'dragon', emoji: '🐉', name: 'تنين الأساطير النادر', priceCoins: 500, vipOnly: false },
+        { id: 'vip-king', emoji: '👑', name: 'ملك VIP الحصري', priceCoins: 250, vipOnly: true },
+        { id: 'vip-moon', emoji: '🌕', name: 'قمر VIP الحصري', priceCoins: 300, vipOnly: true },
+      ];
+
+      const AVATAR_FRAMES = [
+        { id: 'frame-none', css: 'avatar-frame-none', name: 'إطار تقليدي', effectDesc: 'إطار بسيط', priceDiamonds: 0, vipOnly: false },
+        { id: 'frame-vip', css: 'avatar-frame-vip', name: 'إطار VIP الذهبي', effectDesc: 'توهج ذهبي خاص بأعضاء VIP', priceDiamonds: 80, vipOnly: true },
+        { id: 'frame-rainbow', css: 'avatar-frame-rainbow', name: 'إطار متغير الألوان', effectDesc: 'تدرج ألوان متحرك يظهر للجميع', priceDiamonds: 150, vipOnly: false },
+        { id: 'frame-lightning', css: 'avatar-frame-lightning', name: 'إطار علامة البرق ⚡', effectDesc: 'وميض برق حول الصورة الرمزية', priceDiamonds: 220, vipOnly: false },
+        { id: 'frame-capture', css: 'avatar-frame-capture', name: 'إطار لقطة متحركة 🎬', effectDesc: 'تأثير لقطة حول الصورة', priceDiamonds: 280, vipOnly: false },
+      ];
+
+      const PROFILE_FRAMES = [
+        { id: 'pframe-none', css: 'profile-modal-frame-none', name: 'بروفايل قياسي', priceDiamonds: 0 },
+        { id: 'pframe-gold500', css: 'profile-modal-frame-gold500', name: 'إطار البروفايل الذهبي الملكي', priceDiamonds: 500 },
+        { id: 'pframe-storm500', css: 'profile-modal-frame-storm500', name: 'إطار البروفايل العاصف / لقطة', priceDiamonds: 500 },
+      ];
+
+      const DIAMOND_PACKS = [
+        { diamonds: 50, priceLabel: '$1.99' },
+        { diamonds: 100, priceLabel: '$3.49' },
+        { diamonds: 200, priceLabel: '$6.49' },
+        { diamonds: 300, priceLabel: '$8.99' },
+        { diamonds: 400, priceLabel: '$11.49' },
+        { diamonds: 500, priceLabel: '$13.99' },
+      ];
+
+      const VIP_ROLE_CATALOG = [
+        { id: 'villager', name: 'القروي', icon: '👨‍🌾', bg: '#b48a5a' },
+        { id: 'seer', name: 'العرافة', icon: '🔮', bg: '#7e3af2' },
+        { id: 'witch', name: 'الساحرة', icon: '🧙‍♀️', bg: '#6d28d9' },
+        { id: 'cupid', name: 'كيوبيد', icon: '💘', bg: '#f472b6' },
+        { id: 'knight', name: 'الفارس', icon: '🛡️', bg: '#64748b' },
+        { id: 'werewolf', name: 'المستذئب', icon: '🐺', bg: '#dc2626' },
+        { id: 'infectious', name: 'الذئب المُعدي', icon: '☣️', bg: '#991b1b' },
+        { id: 'hunter', name: 'الصياد', icon: '🔫', bg: '#15803d' },
+        { id: 'thief', name: 'اللص', icon: '🥷', bg: '#ea580c' },
+        { id: 'piper', name: 'العازف', icon: '🪈', bg: '#9333ea' },
+      ];
+
+      const VIP_EMOJIS_LIST = [
+        '😄', '😂', '😜',
+        '😭', '😤', '🥳',
+        '🤫', '👏', '👍',
+        '👉', '👋', '💪',
+        '👎', '👀', '🖕',
+        '❤️', '💔', 'GG',
+      ];
+
+      /* أوقات أدوار الليل المستوحاة من Werewolf Online */
+      const NIGHT_ROLE_TIMERS_CATALOG = [
+        { key: 'seerTime', name: 'وقت العرافة (كشف الهوية)', icon: '🔮', defaultSec: 15, desc: 'المدة المخصصة للعرافة لفحص لاعب وكشف فريقه ليلاً.' },
+        { key: 'knightTime', name: 'وقت الفارس / الحارس (الحماية)', icon: '🛡️', defaultSec: 15, desc: 'المدة المخصصة للفارس لاختيار لاعب وحمايته من هجوم الليل.' },
+        { key: 'wolfTime', name: 'وقت المستذئبين (اختيار الضحية)', icon: '🐺', defaultSec: 25, desc: 'المدة المخصصة لتشاور قطيع المستذئبين والتصويت على ضحية.' },
+        { key: 'infectiousWolfTime', name: 'وقت الذئب المُعدي (الإصابة بالعدوى)', icon: '☣️', defaultSec: 15, desc: 'المدة المخصصة للذئب المُعدي لتفعيل الإصابة وتحويل الضحية لمستذئب.' },
+        { key: 'witchTime', name: 'وقت الساحرة (إكسير الحياة / السم)', icon: '🧙‍♀️', defaultSec: 20, desc: 'المدة المخصصة للساحرة لاستخدام جرعة الإنقاذ أو السم.' },
+        { key: 'hunterTime', name: 'وقت الصياد / القاتل الليلي', icon: '🔫', defaultSec: 15, desc: 'المدة المخصصة للصياد أو القاتل لتحديد هدفه ليلاً.' },
+      ];
+
+      const WWO_SETTINGS_ROLES = [
+        { key: 'villager', team: 'village', name: 'قروي', icon: '👨‍🌾', bg: '#9a7b4f', desc: 'مواطن عادي يشارك في النقاش والتصويت نهاراً.' },
+        { key: 'seer', team: 'village', name: 'العرافة', icon: '🔮', bg: '#7e22ce', desc: 'تكشف هوية لاعب واحد كل ليلة.' },
+        { key: 'knight', team: 'village', name: 'الفارس', icon: '🛡️', bg: '#0369a1', desc: 'يحمي لاعباً واحداً كل ليلة من هجوم المستذئبين.' },
+        { key: 'witch', team: 'village', name: 'الساحرة', icon: '🧙‍♀️', bg: '#581c87', desc: 'تمتلك جرعة حياة لإنقاذ الضحية وجرعة سم لإقصاء لاعب.' },
+        { key: 'hunter', team: 'village', name: 'الصياد', icon: '🔫', bg: '#15803d', desc: 'يطلق طلقة أخيرة عند خروجه لإقصاء لاعب معه.' },
+        { key: 'astrologer', team: 'village', name: 'المنجم', icon: '🔭', bg: '#4338ca', desc: 'يكشف تلميحات عن الأدوار النشطة ليلاً.' },
+        { key: 'little_girl', team: 'village', name: 'الطفلة الصغيرة', icon: '👧', bg: '#be185d', desc: 'تسترق النظر بحذر أثناء دور المستذئبين.' },
+        { key: 'cupid', team: 'village', name: 'كيوبيد', icon: '💘', bg: '#db2777', desc: 'يربط بين لاعبين بعلاقة مصير مشترك.' },
+        { key: 'mayor', team: 'village', name: 'رئيس البلدية', icon: '🎖️', bg: '#b45309', desc: 'صوته في التصويت النهاري يُحتسب بصوتين.' },
+
+        { key: 'werewolf', team: 'wolf', name: 'المستذئب', icon: '🐺', bg: '#b91c1c', desc: 'يستيقظ مع الذئاب ليلاً لاختيار ضحية.' },
+        { key: 'infectious_wolf', team: 'wolf', name: 'الذئب المُعدي (الإصابة)', icon: '☣️', bg: '#991b1b', desc: 'يصيب ضحية الذئاب بالعدوى ليحولها إلى مستذئب بدلاً من موتها.' },
+        { key: 'white_wolf', team: 'wolf', name: 'المستذئب الأبيض', icon: '🐺❄️', bg: '#475569', desc: 'مستذئب منفرد يفوز وحده.' },
+        { key: 'fox', team: 'wolf', name: 'الثعلب', icon: '🦊', bg: '#c2410c', desc: 'يشوش على كشف العرافة ليلاً.' },
+
+        { key: 'serial_killer', team: 'solo', name: 'القاتل المتسلسل', icon: '🔪', bg: '#1e293b', desc: 'يلعب بمفرده ضد الجميع.' },
+        { key: 'fool', team: 'solo', name: 'المهرج', icon: '🤡', bg: '#9333ea', desc: 'يفوز إذا صوتت القرية لإعدامه نهاراً.' },
+        { key: 'arsonist', team: 'solo', name: 'مشعل الحرائق', icon: '🔥', bg: '#ea580c', desc: 'يسكب الوقود ليلاً ويشعله لاحقاً.' },
+      ];
+
+      const WWO_EVENTS_CATALOG = [
+        { key: 'full_moon', name: 'المستذئبين / ليلة البدر', icon: '🌕', desc: 'تزداد قوة الذئاب وتظهر قدرات خاصة عند اكتمال القمر.' },
+        { key: 'pygmy_rabbit', name: 'الأرنب القزم', icon: '🐇', desc: 'حدث عشوائي يبدّل ترتيب الأدوار أو يربك التصويت في إحدى الجولات.' },
+      ];
+
+      function createDefaultRoomSettings(maxPlayers = 12) {
+        return {
+          mayorRoleEnabled: false,
+          revealRoleOnDeath: true,
+          dayDurationSec: 30, // يبدأ من 00:30 ويزيد/ينقص بـ 10 ثوانٍ حتى 12:00 (720 ثانية)
+          nightRoleTimers: {
+            seerTime: 15,
+            knightTime: 15,
+            wolfTime: 25,
+            infectiousWolfTime: 15,
+            witchTime: 20,
+            hunterTime: 15,
+          },
+          roleCounts: {
+            villager: 3,
+            seer: 1,
+            knight: 1,
+            witch: 1,
+            hunter: 1,
+            astrologer: 0,
+            little_girl: 0,
+            cupid: 0,
+            mayor: 0,
+            werewolf: 2,
+            infectious_wolf: 1,
+            white_wolf: 0,
+            fox: 0,
+            serial_killer: 1,
+            fool: 1,
+            arsonist: 0,
+          },
+          events: {
+            full_moon: true,
+            pygmy_rabbit: false,
+          },
+          maxPlayers,
+        };
+      }
+
+      const GAMES_DATA = {
+        werewolf: {
+          key: 'werewolf',
+          name: 'المستذئبين',
+          layout: 'circle',
+          desc: 'ترتيب اللاعبين على شكل دائرة مع مؤقت النهار (من 00:30 إلى 12:00 بخطوات 10ث) وأوقات أدوار الليل.',
+          rooms: [
+            {
+              id: 'ww-room-1',
+              title: 'قلعة المستذئبين #1',
+              host: 'MAZEN_DZ_23',
+              privacy: 'الأصدقاء',
+              maxPlayers: 12,
+              settings: createDefaultRoomSettings(12),
+              players: [
+                { id: 'p-1', name: 'MAZEN_DZ_23', avatar: '🦊', role: 'المستذئب' },
+                { id: 'p-2', name: 'Takichi_05', avatar: '🐺', role: 'العرافة' },
+                { id: 'p-3', name: 'Mahmoud_Dz', avatar: '🦉', role: 'الفارس' },
+                { id: 'p-4', name: 'Noor_Loup', avatar: '🐱', role: 'الذئب المُعدي (الإصابة)' },
+                { id: 'p-5', name: 'Samir_99', avatar: '🧙‍♂️', role: 'الساحرة' },
+                { id: 'p-6', name: 'Yasmine_Dz', avatar: '🧸', role: 'الصياد' },
+              ],
+            },
+            {
+              id: 'ww-room-2',
+              title: 'غابة الليل المظلمة #2',
+              host: 'Takichi_05',
+              privacy: 'عام',
+              maxPlayers: 8,
+              settings: createDefaultRoomSettings(8),
+              players: [
+                { id: 'w2-1', name: 'Takichi_05', avatar: '🐺', role: 'المستذئب' },
+                { id: 'w2-2', name: 'MAZEN_DZ_23', avatar: '🦊', role: 'العرافة' },
+                { id: 'w2-3', name: 'Mina_Night', avatar: '🦉', role: 'قروي' },
+                { id: 'w2-4', name: 'Marwan_Loup', avatar: '🐱', role: 'قروي' },
+              ],
+            },
+          ],
+        },
+        domino: {
+          key: 'domino',
+          name: 'الدومينو',
+          layout: 'domino',
+          desc: 'توزيع اللاعبين في 4 اتجاهات (أعلى، أسفل، يمين، يسار).',
+          rooms: [
+            {
+              id: 'dm-room-1',
+              title: 'طاولة الدومينو الرباعية #1',
+              host: 'MAZEN_DZ_23',
+              privacy: 'عام',
+              maxPlayers: 4,
+              settings: createDefaultRoomSettings(4),
+              players: [
+                { id: 'd-1', name: 'MAZEN_DZ_23', avatar: '🦊', role: 'لاعب أسفل' },
+                { id: 'd-2', name: 'Takichi_05', avatar: '🐺', role: 'لاعب أعلى' },
+                { id: 'd-3', name: 'Mahmoud_Dz', avatar: '🦉', role: 'لاعب يمين' },
+                { id: 'd-4', name: 'Amine_Domino', avatar: '🐱', role: 'لاعب يسار' },
+              ],
+            },
+          ],
+        },
+        ludo: {
+          key: 'ludo',
+          name: 'لودو',
+          layout: 'ludo',
+          desc: 'ترتيب اللاعبين على شكل مربع بأربعة أركان واضحة.',
+          rooms: [
+            {
+              id: 'ld-room-1',
+              title: 'ساحة لودو المربعة #1',
+              host: 'MAZEN_DZ_23',
+              privacy: 'خاص',
+              maxPlayers: 4,
+              settings: createDefaultRoomSettings(4),
+              players: [
+                { id: 'l-1', name: 'MAZEN_DZ_23', avatar: '🦊', role: 'ركن أحمر' },
+                { id: 'l-2', name: 'Takichi_05', avatar: '🐺', role: 'ركن أخضر' },
+                { id: 'l-3', name: 'Karim_Ludo', avatar: '🦉', role: 'ركن أصفر' },
+                { id: 'l-4', name: 'Lina_Village', avatar: '🐱', role: 'ركن أزرق' },
+              ],
+            },
+          ],
+        },
+      };
+
+      /* ================= دوال مساعدة ================= */
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getCurrentTimeStr() {
+        const now = new Date();
+        return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function formatSecondsClock(sec) {
+        const safe = Math.max(0, Number(sec) || 0);
+        const m = String(Math.floor(safe / 60)).padStart(2, '0');
+        const s = String(safe % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function showToast(message, target = 'lobby') {
+        const slotId = target === 'modal' ? 'modalToastSlot' : 'lobbyToastSlot';
+        const slot = document.getElementById(slotId);
+        if (!slot) return;
+        slot.innerHTML = `<div class="toast-banner">${escapeHtml(message)}</div>`;
+        clearTimeout(slot._toastTimer);
+        slot._toastTimer = setTimeout(() => {
+          if (slot) slot.innerHTML = '';
+        }, 3200);
+      }
+
+      function closePlayerLongPressMenu() {
+        const menu = document.getElementById('playerLongPressMenu');
+        if (menu) menu.classList.remove('open');
+        state.longPressTargetPlayerId = null;
+      }
+
+      function openModal(title, htmlContent) {
+        closePlayerLongPressMenu();
+        const backdrop = document.getElementById('modalBackdrop');
+        const card = document.getElementById('modalCard');
+        const titleEl = document.getElementById('modalTitle');
+        const bodyEl = document.getElementById('modalBody');
+        const modalToast = document.getElementById('modalToastSlot');
+        if (modalToast) modalToast.innerHTML = '';
+
+        const pf = PROFILE_FRAMES.find((p) => p.id === state.selectedProfileFrameId) || PROFILE_FRAMES[0];
+        if (card) card.className = `modal-card ${pf.css}`;
+        if (titleEl) titleEl.textContent = title;
+        if (bodyEl) bodyEl.innerHTML = htmlContent;
+        if (backdrop) backdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById('modalBackdrop');
+        if (backdrop) backdrop.classList.remove('open');
+        const modalToast = document.getElementById('modalToastSlot');
+        if (modalToast) modalToast.innerHTML = '';
+      }
+
+      function calculateVipRoleChance() {
+        if (!state.hasVip) return 15;
+        const base = 70;
+        const penalty = Math.min(45, state.otherVipCountInRoom * 18);
+        return Math.max(15, base - penalty);
+      }
+
+      function getMatchWinCoins() {
+        return state.hasVip ? 3 : 1;
+      }
+
+      function applyRewardWithVipBonus(baseCoins, baseDiamonds) {
+        const mult = state.hasVip ? 1.25 : 1;
+        const earnedCoins = Math.round(baseCoins * mult);
+        const earnedDiamonds = Math.round(baseDiamonds * mult);
+        state.coins += earnedCoins;
+        state.diamonds += earnedDiamonds;
+        return { earnedCoins, earnedDiamonds };
+      }
+
+      function advanceDailyQuest(questId, step) {
+        const q = state.dailyQuests.find((item) => item.id === questId);
+        if (q && !q.claimed) q.progress = Math.min(q.target, q.progress + step);
+      }
+
+      function getActiveRoomObject() {
+        if (!state.currentRoom) return null;
+        const game = GAMES_DATA[state.currentRoom.gameKey];
+        if (!game) return null;
+        const room = game.rooms.find((r) => r.id === state.currentRoom.roomId);
+        if (!room) return null;
+        return { game, room };
+      }
+
+      function ensureRoomSettings(room) {
+        if (!room.settings) {
+          room.settings = createDefaultRoomSettings(room.maxPlayers || 12);
+        }
+        return room.settings;
+      }
+
+      function getTotalNightDurationSec(cfg) {
+        const nt = cfg.nightRoleTimers;
+        return (
+          (nt.seerTime || 15) +
+          (nt.knightTime || 15) +
+          (nt.wolfTime || 25) +
+          (nt.infectiousWolfTime || 15) +
+          (nt.witchTime || 20) +
+          (nt.hunterTime || 15)
+        );
+      }
+
+      function syncAllUI() {
+        const av = AVATARS.find((a) => a.id === state.selectedAvatarId) || AVATARS[0];
+        const af = AVATAR_FRAMES.find((f) => f.id === state.selectedAvatarFrameId) || AVATAR_FRAMES[0];
+
+        const headerAvBox = document.getElementById('headerAvatarBox');
+        if (headerAvBox) {
+          headerAvBox.textContent = av.emoji;
+          headerAvBox.className = `avatar-box ${af.css}`;
+        }
+
+        const nameEl = document.getElementById('headerPlayerName');
+        if (nameEl) {
+          nameEl.textContent = state.playerName;
+          nameEl.className = `player-name ${state.hasVip ? 'vip-gold-name' : ''}`;
+        }
+
+        const vipBadge = document.getElementById('headerVipBadge');
+        if (vipBadge) vipBadge.style.display = state.hasVip ? 'inline-block' : 'none';
+
+        const coinsEl = document.getElementById('headerCoins');
+        const diaEl = document.getElementById('headerDiamonds');
+        if (coinsEl) coinsEl.textContent = String(state.coins);
+        if (diaEl) diaEl.textContent = String(state.diamonds);
+
+        const topOnline = document.getElementById('topUnifiedOnlineCount');
+        const cardOnline = document.getElementById('cardUnifiedOnlineCount');
+        if (topOnline) topOnline.textContent = String(state.onlinePlayersCount);
+        if (cardOnline) cardOnline.textContent = String(state.onlinePlayersCount);
+
+        const friendsBadge = document.getElementById('friendsBadge');
+        if (friendsBadge) {
+          const count = state.incomingRequests.length;
+          friendsBadge.textContent = String(count);
+          friendsBadge.style.display = count > 0 ? 'flex' : 'none';
+        }
+
+        if (state.currentRoom) renderCurrentRoom();
+      }
+
+      /* ================= 1. صوري الرمزية ================= */
+      function openAvatarPickerModal() {
+        const gridHtml = AVATARS.map((av) => {
+          const owned = state.unlockedAvatarIds.includes(av.id);
+          const selected = state.selectedAvatarId === av.id;
+          const lockedByVip = av.vipOnly && !state.hasVip;
+          return `
+            <button
+              type="button"
+              class="info-box"
+              style="display:flex; flex-direction:column; align-items:center; gap:4px; border-color:${selected ? '#fde047' : 'rgba(148,163,184,0.25)'}; background:${selected ? 'rgba(124,58,237,0.32)' : 'rgba(30,41,59,0.75)'}; color:#fff; font-family:inherit;"
+              onclick="window.AppUI.pickAvatar('${av.id}')"
+            >
+              <span style="font-size:28px;">${av.emoji}</span>
+              <span style="font-size:11px; font-weight:800;">${escapeHtml(av.name)}</span>
+              <span style="font-size:10px; color:${selected ? '#fde047' : owned ? '#34d399' : '#cbd5e1'};">
+                ${selected ? 'مفعّلة ✓' : owned ? 'متاحة' : lockedByVip ? '🔒 VIP' : `🪙 ${av.priceCoins}`}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        openModal('صوري الرمزية', `
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">${gridHtml}</div>
+          <button type="button" class="btn btn-ghost" style="width:100%;" onclick="window.AppUI.closeModal()">إغلاق</button>
+        `);
+      }
+
+      /* ================= 2. الملف الشخصي ================= */
+      function openProfileModal() {
+        const av = AVATARS.find((a) => a.id === state.selectedAvatarId) || AVATARS[0];
+        const totalFriends = state.friendsCountBase + state.friends.length;
+
+        openModal('الملف الشخصي والإحصائيات', `
+          <div class="info-box" style="display:flex; align-items:center; gap:12px;">
+            <div style="font-size:38px;">${av.emoji}</div>
+            <div style="flex:1;">
+              <div style="font-weight:900; font-size:15px; color:#fde047;">${escapeHtml(state.playerName)}</div>
+              <div style="font-size:11px; color:#cbd5e1;">البريد: ${escapeHtml(state.emailMasked)} • انضم: ${escapeHtml(state.joinedDate)}</div>
+              <div style="font-size:11px; color:#34d399; margin-top:2px;">الأصدقاء: ${totalFriends} • ساعات اللعب: ${state.totalPlayHours}h</div>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <div style="font-weight:800; font-size:12px; color:#fde047; margin-bottom:6px;">تعديل اسم اللاعب:</div>
+            <div style="display:flex; gap:6px;">
+              <input id="inputNewPlayerName" type="text" class="input-field" value="${escapeHtml(state.playerName)}" maxlength="20" />
+              <button type="button" class="btn btn-gold" onclick="window.AppUI.savePlayerName()">حفظ</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+            <div class="info-box"><strong style="color:#e9d5ff;">🐺 المستذئبين</strong><div style="font-size:11px; color:#cbd5e1; margin-top:3px;">المباريات: 142 • الفوز: 89</div></div>
+            <div class="info-box"><strong style="color:#34d399;">🁣 الدومينو</strong><div style="font-size:11px; color:#cbd5e1; margin-top:3px;">المباريات: 54 • الفوز: 33</div></div>
+            <div class="info-box"><strong style="color:#fde047;">🎲 لودو</strong><div style="font-size:11px; color:#cbd5e1; margin-top:3px;">المباريات: 41 • الفوز: 24</div></div>
+            <div class="info-box"><strong style="color:#67e8f9;">🏆 ربح الفوز</strong><div style="font-size:11px; color:#cbd5e1; margin-top:3px;">الحالي: ${getMatchWinCoins()} عملة / مباراة</div></div>
+          </div>
+        `);
+      }
+
+      /* ================= 3. الأصدقاء والبحث الفوري ================= */
+      function renderFriendSearchMatchesHtml() {
+        const q = (state.friendSearchText || '').trim().toLowerCase();
+        const matches = q
+          ? state.directoryPlayers.filter((p) => p.name.toLowerCase().includes(q))
+          : state.directoryPlayers.slice(0, 4);
+
+        if (!matches.length) {
+          return `<div style="font-size:11px; color:#94a3b8; padding:4px;">لا توجد أسماء مطابقة لـ "${escapeHtml(state.friendSearchText)}"</div>`;
+        }
+
+        return matches.map((p) => {
+          const isSelf = p.name === state.playerName;
+          const alreadyFriend = state.friends.some((f) => f.name.toLowerCase() === p.name.toLowerCase());
+          const invited = state.sentFriendInvites.includes(p.name);
+          return `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; border-radius:12px; background:#020617; border:1px solid rgba(148,163,184,0.2);">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:20px;">${p.avatar}</span>
+                <div>
+                  <div style="font-weight:800; font-size:12px;">${escapeHtml(p.name)}</div>
+                  <div style="font-size:10px; color:#94a3b8;">${escapeHtml(p.tag)}</div>
+                </div>
+              </div>
+              ${
+                isSelf ? `<span style="font-size:10px; color:#fde047;">أنت</span>` :
+                alreadyFriend ? `<span style="font-size:10px; color:#34d399;">صديق ✓</span>` :
+                invited ? `<span style="font-size:10px; color:#fde047;">تم إرسال الدعوة</span>` :
+                `<button type="button" class="btn btn-gold" style="padding:5px 9px; font-size:11px;" onclick="window.AppUI.inviteFriend('${escapeHtml(p.name)}')">إرسال دعوة</button>`
+              }
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openFriendsModal(tab = null) {
+        if (tab) state.friendsTab = tab;
+        const activeTab = state.friendsTab;
+
+        if (activeTab === 'chat' && state.activeChatFriendId) {
+          const fr = state.friends.find((f) => f.id === state.activeChatFriendId);
+          if (fr) {
+            const msgsHtml = fr.messages.map((m) => `
+              <div style="padding:7px 10px; border-radius:12px; background:${m.sender === 'me' ? 'rgba(124,58,237,0.35)' : 'rgba(30,41,59,0.9)'}; align-self:${m.sender === 'me' ? 'flex-start' : 'flex-end'}; max-width:85%; font-size:12px;">
+                <div>${escapeHtml(m.text)}</div>
+                <div style="font-size:10px; color:#94a3b8; margin-top:2px;">${escapeHtml(m.time)}</div>
+              </div>
+            `).join('');
+
+            openModal(`محادثة مع ${fr.name}`, `
+              <button type="button" class="btn btn-ghost" onclick="window.AppUI.openFriends('friends')">← العودة إلى الأصدقاء</button>
+              <div style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto; padding:6px; background:#020617; border-radius:14px;">
+                ${msgsHtml}
+              </div>
+              <div style="display:flex; gap:6px;">
+                <input id="inputDirectFriendMsg" type="text" class="input-field" placeholder="اكتب رسالتك لصديقك..." onkeydown="if(event.key==='Enter') window.AppUI.sendDirectFriendMsg()" />
+                <button type="button" class="btn btn-emerald" onclick="window.AppUI.sendDirectFriendMsg()">إرسال</button>
+              </div>
+            `);
+            return;
+          }
+        }
+
+        const listHtml = activeTab === 'friends'
+          ? state.friends.map((fr) => `
+              <div class="info-box" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:24px;">${fr.avatar}</span>
+                  <div>
+                    <div style="font-weight:900; font-size:13px;">${escapeHtml(fr.name)}</div>
+                    <div style="font-size:11px; color:#34d399;">${escapeHtml(fr.status)}</div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-emerald" onclick="window.AppUI.openFriendChat('${fr.id}')">مراسلة</button>
+                  <button type="button" class="btn btn-gold" onclick="window.AppUI.sendRoomInviteToFriend('${fr.id}')">دعوة روم</button>
+                </div>
+              </div>
+            `).join('')
+          : (state.incomingRequests.length
+              ? state.incomingRequests.map((req) => `
+                  <div class="info-box" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span style="font-size:24px;">${req.avatar}</span>
+                      <div>
+                        <div style="font-weight:900; font-size:13px;">${escapeHtml(req.name)}</div>
+                        <div style="font-size:11px; color:#fde047;">طلب صداقة وارد</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                      <button type="button" class="btn btn-emerald" onclick="window.AppUI.handleFriendRequest('${req.id}', true)">قبول</button>
+                      <button type="button" class="btn btn-rose" onclick="window.AppUI.handleFriendRequest('${req.id}', false)">رفض</button>
+                    </div>
+                  </div>
+                `).join('')
+              : `<div class="info-box" style="text-align:center; color:#94a3b8;">لا توجد طلبات صداقة جديدة.</div>`);
+
+        openModal('الأصدقاء والإشعارات', `
+          <div class="tabs-bar">
+            <button type="button" class="tab-btn ${activeTab === 'friends' ? 'active' : ''}" onclick="window.AppUI.openFriends('friends')">الأصدقاء (${state.friends.length})</button>
+            <button type="button" class="tab-btn ${activeTab === 'requests' ? 'active' : ''}" onclick="window.AppUI.openFriends('requests')">الطلبات (${state.incomingRequests.length})</button>
+          </div>
+
+          <div class="info-box" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="font-weight:900; font-size:12px; color:#fde047;">🔎 البحث الفوري عن الأصدقاء:</div>
+            <input
+              id="liveFriendSearchInput"
+              type="text"
+              class="input-field"
+              value="${escapeHtml(state.friendSearchText)}"
+              placeholder="اكتب حرفاً أو اسماً مثل M أو Takichi..."
+              oninput="window.AppUI.filterFriendsLive(this.value)"
+            />
+            <div id="liveFriendSearchResults" style="display:flex; flex-direction:column; gap:6px;">
+              ${renderFriendSearchMatchesHtml()}
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">${listHtml}</div>
+        `);
+      }
+
+      /* ================= 4. المتصلون والعشيرة ================= */
+      function openOnlinePlayersModal() {
+        const sample = [
+          { name: 'MAZEN_DZ_23', status: 'في الردهة الرئيسية', av: '🦊' },
+          { name: 'Takichi_05', status: 'داخل روم المستذئبين', av: '🐺' },
+          { name: 'Mahmoud_Dz', status: 'داخل روم الدومينو', av: '🦉' },
+          { name: 'Karim_Ludo', status: 'داخل روم لودو', av: '🎲' },
+        ];
+        const rows = sample.map((p) => `
+          <div class="info-box" style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:22px;">${p.av}</span>
+              <div>
+                <div style="font-weight:800; font-size:12px;">${escapeHtml(p.name)}</div>
+                <div style="font-size:10px; color:#34d399;">${escapeHtml(p.status)}</div>
+              </div>
+            </div>
+            <span class="green-dot"></span>
+          </div>
+        `).join('');
+
+        openModal(`اللاعبون المتصلون (${state.onlinePlayersCount})`, `
+          <div class="info-box">متصل الآن في الخادم: <strong style="color:#34d399;">${state.onlinePlayersCount}</strong> لاعب</div>
+          ${rows}
+        `);
+      }
+
+      function openClanModal() {
+        openModal('🛡️ العشيرة — LoupGarou Pro', `
+          <div class="info-box">
+            <div style="font-weight:900; font-size:14px; color:#fde047;">LoupGarou Pro</div>
+            <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">الرتبة: النخبة • الأعضاء: 28/30 • نقاط العشيرة: 14,850</div>
+          </div>
+          <button type="button" class="btn btn-gold" style="width:100%;" onclick="window.AppUI.claimClanSupport()">استلام دعم العشيرة اليومي (+25 🪙)</button>
+        `);
+      }
+
+      /* ================= 5. المتجر ================= */
+      function openShopModal(tab = null) {
+        if (tab) state.shopTab = tab;
+        const activeTab = state.shopTab;
+        let bodyHtml = '';
+
+        if (activeTab === 'avatars') {
+          bodyHtml = AVATARS.filter((a) => a.priceCoins > 0).map((av) => {
+            const owned = state.unlockedAvatarIds.includes(av.id);
+            const equipped = state.selectedAvatarId === av.id;
+            const vipBlocked = av.vipOnly && !state.hasVip;
+            return `
+              <div class="info-box" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:30px;">${av.emoji}</span>
+                  <div>
+                    <div style="font-weight:900; font-size:13px;">${escapeHtml(av.name)}</div>
+                    <div style="font-size:11px; color:#fde047;">${av.vipOnly ? 'VIP • ' : ''}🪙 ${av.priceCoins}</div>
+                  </div>
+                </div>
+                ${
+                  equipped ? `<button type="button" class="btn btn-ghost" disabled>مفعّلة ✓</button>` :
+                  owned ? `<button type="button" class="btn btn-emerald" onclick="window.AppUI.pickAvatar('${av.id}'); window.AppUI.openShop('avatars')">تفعيل</button>` :
+                  vipBlocked ? `<button type="button" class="btn btn-rose" disabled>يتطلب VIP</button>` :
+                  `<button type="button" class="btn btn-gold" onclick="window.AppUI.pickAvatar('${av.id}'); window.AppUI.openShop('avatars')">شراء 🪙 ${av.priceCoins}</button>`
+                }
+              </div>
+            `;
+          }).join('');
+        } else if (activeTab === 'avatar-frames') {
+          bodyHtml = AVATAR_FRAMES.map((fr) => {
+            const owned = state.unlockedAvatarFrameIds.includes(fr.id);
+            const equipped = state.selectedAvatarFrameId === fr.id;
+            const vipBlocked = fr.vipOnly && !state.hasVip;
+            return `
+              <div class="info-box" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div>
+                  <div style="font-weight:900; font-size:13px; color:#67e8f9;">${escapeHtml(fr.name)}</div>
+                  <div style="font-size:11px; color:#cbd5e1;">${escapeHtml(fr.effectDesc)}</div>
+                  <div style="font-size:11px; color:#fde047;">${fr.priceDiamonds === 0 ? 'مجاني' : `💎 ${fr.priceDiamonds}`}</div>
+                </div>
+                ${
+                  equipped ? `<button type="button" class="btn btn-ghost" disabled>مفعّل ✓</button>` :
+                  owned ? `<button type="button" class="btn btn-emerald" onclick="window.AppUI.buyOrEquipAvatarFrame('${fr.id}')">تفعيل</button>` :
+                  vipBlocked ? `<button type="button" class="btn btn-rose" disabled>يتطلب VIP</button>` :
+                  `<button type="button" class="btn btn-gold" onclick="window.AppUI.buyOrEquipAvatarFrame('${fr.id}')">شراء 💎 ${fr.priceDiamonds}</button>`
+                }
+              </div>
+            `;
+          }).join('');
+        } else {
+          bodyHtml = PROFILE_FRAMES.map((pf) => {
+            const owned = state.unlockedProfileFrameIds.includes(pf.id);
+            const equipped = state.selectedProfileFrameId === pf.id;
+            return `
+              <div class="info-box" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div>
+                  <div style="font-weight:900; font-size:13px; color:#fde047;">${escapeHtml(pf.name)}</div>
+                  <div style="font-size:11px; color:#67e8f9;">${pf.priceDiamonds === 0 ? 'مجاني' : `💎 ${pf.priceDiamonds}`}</div>
+                </div>
+                ${
+                  equipped ? `<button type="button" class="btn btn-ghost" disabled>مفعّل ✓</button>` :
+                  owned ? `<button type="button" class="btn btn-emerald" onclick="window.AppUI.buyOrEquipProfileFrame('${pf.id}')">تفعيل</button>` :
+                  `<button type="button" class="btn btn-gold" onclick="window.AppUI.buyOrEquipProfileFrame('${pf.id}')">شراء 💎 ${pf.priceDiamonds}</button>`
+                }
+              </div>
+            `;
+          }).join('');
+        }
+
+        openModal('🛍️ المتجر', `
+          <div class="info-box" style="display:flex; justify-content:space-between; font-size:11px;">
+            <span>العملات: <strong style="color:#fde047;">🪙 ${state.coins}</strong></span>
+            <span>الألماس: <strong style="color:#67e8f9;">💎 ${state.diamonds}</strong></span>
+          </div>
+          <div class="tabs-bar">
+            <button type="button" class="tab-btn ${activeTab === 'avatars' ? 'active' : ''}" onclick="window.AppUI.openShop('avatars')">صور رمزية (🪙)</button>
+            <button type="button" class="tab-btn ${activeTab === 'avatar-frames' ? 'active' : ''}" onclick="window.AppUI.openShop('avatar-frames')">إطارات الصورة (💎)</button>
+            <button type="button" class="tab-btn ${activeTab === 'profile-frames' ? 'active' : ''}" onclick="window.AppUI.openShop('profile-frames')">إطار البروفايل (💎)</button>
+          </div>
+          ${bodyHtml}
+        `);
+      }
+
+      /* ================= 6. VIP والألماس + إعلان 30 ثانية ================= */
+      function openVipModal() {
+        const remainingAds = Math.max(0, state.maxAdsPerDay - state.adsWatchedToday);
+        const earnedToday = state.adsWatchedToday * state.diamondsPerAd;
+        const isCounting = state.adCountdownSeconds > 0;
+
+        const packsHtml = DIAMOND_PACKS.map((pk) => `
+          <button type="button" class="info-box" style="display:flex; flex-direction:column; align-items:center; gap:3px; color:#fff; font-family:inherit;" onclick="window.AppUI.buyDiamondPack(${pk.diamonds})">
+            <span style="font-weight:900; font-size:14px; color:#67e8f9;">💎 ${pk.diamonds}</span>
+            <span style="font-size:11px; color:#fde047;">${escapeHtml(pk.priceLabel)}</span>
+          </button>
+        `).join('');
+
+        openModal('👑 VIP والألماس', `
+          <div class="info-box" style="border-color:rgba(34,211,238,0.55); background:rgba(8,47,73,0.45);">
+            <div style="font-weight:900; font-size:13px; color:#67e8f9;">🎬 ألماس مجاني عبر الإعلانات (10 ألماس / إعلان 30 ثانية)</div>
+            <div style="font-size:11px; color:#e2e8f0; margin:4px 0 8px;">
+              المتبقي اليوم: <strong>${remainingAds} / ${state.maxAdsPerDay}</strong> • المكتسب اليوم: <strong>${earnedToday} / 50</strong> 💎
+            </div>
+            <button type="button" class="btn btn-emerald" id="btnStartAd30s" style="width:100%; padding:10px;" ${remainingAds <= 0 || isCounting ? 'disabled' : ''} onclick="window.AppUI.startAd30s()">
+              ${isCounting ? `جاري عرض الإعلان... متبقي ${state.adCountdownSeconds} ثانية` : remainingAds <= 0 ? 'اكتمل حد اليوم (50/50)' : 'مشاهدة إعلان (30 ثانية) للحصول على +10 💎'}
+            </button>
+          </div>
+
+          <div class="info-box" style="border-color:rgba(251,191,36,0.65); background:rgba(69,26,3,0.35);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:900; font-size:15px; color:#fde047;">عضوية VIP — السعر: 💎 250 ألماس</div>
+                <div style="font-size:11px; color:#fde68a;">الحالة: ${state.hasVip ? `مفعّلة (${state.vipDaysLeft} يوم)` : 'غير مفعّلة'}</div>
+              </div>
+              <button type="button" class="btn btn-gold" onclick="window.AppUI.buyVipMembership()">
+                ${state.hasVip ? 'تمديد VIP (+30 يوم)' : 'شراء VIP (💎 250)'}
+              </button>
+            </div>
+            <ul style="margin:10px 0 0; padding-right:18px; font-size:12px; color:#fff; display:flex; flex-direction:column; gap:4px;">
+              <li>مضاعفة ربح العملات داخل اللعبة ثلاث مرات (x3 عند الفوز)</li>
+              <li>رموز تعبيرية حصرية داخل اللعبة</li>
+              <li>تغيير اسم المستخدم + اسم مستخدم ذهبي</li>
+              <li>فرصة للحصول على دور مميز بنسبة مخففة</li>
+              <li>إزالة الإعلانات</li>
+            </ul>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">${packsHtml}</div>
+        `);
+      }
+
+      /* ================= 7. المهام ================= */
+      function openQuestsModal(tab = null) {
+        if (tab) state.questsTab = tab;
+        const activeTab = state.questsTab;
+        const tier = state.wolfEliminationTiers[state.wolfEliminationTierIndex] || state.wolfEliminationTiers[state.wolfEliminationTiers.length - 1];
+        const m1000 = state.milestone1000Quest;
+
+        let contentHtml = '';
+        if (activeTab === 'daily') {
+          contentHtml = state.dailyQuests.map((q) => {
+            const ready = q.progress >= q.target && !q.claimed;
+            return `
+              <div class="info-box">
+                <div style="display:flex; justify-content:space-between;"><strong>${escapeHtml(q.title)}</strong><span style="color:#fde047;">🪙 ${q.rewardCoins} • 💎 ${q.rewardDiamonds}</span></div>
+                <div style="font-size:11px; color:#94a3b8; margin:4px 0 8px;">التقدم: ${q.progress} / ${q.target}</div>
+                ${q.claimed ? `<button type="button" class="btn btn-ghost" disabled>تم الاستلام ✓</button>` :
+                  ready ? `<button type="button" class="btn btn-emerald" onclick="window.AppUI.claimDailyQuest('${q.id}')">استلام المكافأة</button>` :
+                  `<button type="button" class="btn btn-violet" onclick="window.AppUI.progressDailyQuest('${q.id}')">+1 تقدم</button>`}
+              </div>
+            `;
+          }).join('');
+        } else if (activeTab === 'weekly') {
+          contentHtml = `
+            <div class="info-box" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>الأسبوع الحالي: <strong>#${state.weeklyCycle}</strong></span>
+              <button type="button" class="btn btn-gold" onclick="window.AppUI.rotateWeeklyQuests()">🔄 تجديد مهام الأسبوع</button>
+            </div>
+            ${state.rotatingWeeklyQuests.map((q) => {
+              const ready = q.progress >= q.target && !q.claimed;
+              return `
+                <div class="info-box">
+                  <div style="display:flex; justify-content:space-between;"><strong>${escapeHtml(q.title)}</strong><span style="color:#fde047;">🪙 ${q.rewardCoins} • 💎 ${q.rewardDiamonds}</span></div>
+                  <div style="font-size:11px; color:#94a3b8; margin:4px 0 8px;">التقدم: ${q.progress} / ${q.target}</div>
+                  ${q.claimed ? `<button type="button" class="btn btn-ghost" disabled>مكتملة ✓</button>` :
+                    ready ? `<button type="button" class="btn btn-emerald" onclick="window.AppUI.claimWeeklyQuest('${q.id}')">استلام الجائزة</button>` :
+                    `<button type="button" class="btn btn-violet" onclick="window.AppUI.progressWeeklyQuest('${q.id}')">+2 مباريات</button>`}
+                </div>
+              `;
+            }).join('')}
+          `;
+        } else {
+          const mReady = m1000.progress >= m1000.target && !m1000.claimed;
+          const tReady = tier.progress >= tier.target;
+          contentHtml = `
+            <div class="info-box" style="border-color:rgba(251,191,36,0.55);">
+              <strong style="color:#fde047;">🏅 ${escapeHtml(m1000.title)}</strong>
+              <div style="font-size:11px; color:#cbd5e1; margin:4px 0;">الجائزة: صورة 🐉 + ${m1000.specialCaptureBadge} + 🪙 ${m1000.rewardCoins} + 💎 ${m1000.rewardDiamonds}</div>
+              <div style="font-size:11px; color:#34d399; margin-bottom:8px;">التقدم: ${m1000.progress} / ${m1000.target}</div>
+              ${m1000.claimed ? `<button type="button" class="btn btn-ghost" disabled>تم الاستلام ✓</button>` :
+                mReady ? `<button type="button" class="btn btn-gold" onclick="window.AppUI.claim1000Quest()">استلام الجائزة النادرة</button>` :
+                `<button type="button" class="btn btn-violet" onclick="window.AppUI.progress1000Quest()">+2 مباريات</button>`}
+            </div>
+            <div class="info-box" style="border-color:rgba(168,85,247,0.55);">
+              <strong style="color:#e9d5ff;">🐺 مهمة تطورية: إقصاء ${tier.target} لاعب (المرحلة ${state.wolfEliminationTierIndex + 1})</strong>
+              <div style="font-size:11px; color:#fde047; margin:4px 0;">المكافأة: 🪙 ${tier.rewardCoins} + 💎 ${tier.rewardDiamonds}</div>
+              <div style="font-size:11px; color:#34d399; margin-bottom:8px;">التقدم: ${tier.progress} / ${tier.target}</div>
+              ${tReady ? `<button type="button" class="btn btn-emerald" onclick="window.AppUI.evolveWolfQuest()">استلام وتطوير للمرحلة التالية ↑</button>` :
+                `<button type="button" class="btn btn-violet" onclick="window.AppUI.progressWolfQuest()">+2 إقصاء</button>`}
+            </div>
+          `;
+        }
+
+        openModal('🎯 المهام اليومية والأسبوعية', `
+          <div class="tabs-bar">
+            <button type="button" class="tab-btn ${activeTab === 'daily' ? 'active' : ''}" onclick="window.AppUI.openQuests('daily')">يومية</button>
+            <button type="button" class="tab-btn ${activeTab === 'weekly' ? 'active' : ''}" onclick="window.AppUI.openQuests('weekly')">أسبوعية متجددة</button>
+            <button type="button" class="tab-btn ${activeTab === 'milestones' ? 'active' : ''}" onclick="window.AppUI.openQuests('milestones')">ثابتة وتطورية</button>
+          </div>
+          ${contentHtml}
+        `);
+      }
+
+      /* ================= 8. لوحة الصدارة (أفضل 50) ================= */
+      function openLeaderboardModal() {
+        const names = ['MazenKing_Dz', 'Takichi_05', 'Mahmoud_Dz', 'Noor_Loup', 'Samir_99', 'Yasmine_Dz', 'Rami_Wolf', 'Salim_Dz', 'Hana_Moon', 'Karim_Domino'];
+        const rows = [];
+        for (let i = 1; i <= 50; i++) {
+          const name = i === 1 ? 'ProWolf_DZ' : (i === 5 ? state.playerName : `${names[i % names.length]}_${i}`);
+          const pts = Math.max(420, 4800 - (i - 1) * 78);
+          let reward = 'ظهور الاسم في لوحة التصنيف فقط (بدون جوائز)';
+          if (i === 1) reward = 'VIP شهر + 20,000 عملة + 1,000 ألماس';
+          else if (i === 2) reward = 'VIP 15 يوم + 10,000 عملة + 500 ألماس';
+          else if (i >= 3 && i <= 9) reward = 'VIP أسبوع + 5,000 عملة + 250 ألماس';
+          else if (i >= 10 && i <= 19) reward = '1,000 عملة';
+
+          rows.push(`
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:14px; background:${name === state.playerName ? 'rgba(124,58,237,0.32)' : 'rgba(30,41,59,0.72)'}; border:1px solid ${i <= 9 ? 'rgba(251,191,36,0.5)' : 'rgba(148,163,184,0.18)'};">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="min-width:28px; height:28px; border-radius:9px; background:#020617; font-weight:900; font-size:12px; color:${i <= 3 ? '#fde047' : '#e2e8f0'}; display:flex; align-items:center; justify-content:center;">#${i}</span>
+                <div>
+                  <div style="font-weight:900; font-size:12px;">${escapeHtml(name)}</div>
+                  <div style="font-size:10px; color:${i <= 19 ? '#34d399' : '#94a3b8'};">${escapeHtml(reward)}</div>
+                </div>
+              </div>
+              <span style="font-weight:900; font-size:12px; color:#fde047;">${pts} نقطة</span>
+            </div>
+          `);
+        }
+
+        openModal('🏆 لوحة الصدارة (أفضل 50 لاعباً)', `
+          <div class="info-box" style="font-size:11px; color:#fde047;">
+            تُظهر اللوحة أفضل 50 لاعباً فقط. المراكز من 1 إلى 19 تحصل على الجوائز، ومن 20 إلى 50 تظهر أسماؤهم في التصنيف فقط.
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">${rows.join('')}</div>
+        `);
+      }
+
+      /* ================= 9. الألعاب والرومات والمؤقت التلقائي ================= */
+      function appendRoomMessage(msg) {
+        state.roomMessages.push(msg);
+      }
+
+      function buildNightTurnQueue(cfg) {
+        const nt = cfg.nightRoleTimers;
+        return [
+          { key: 'seerTime', name: 'العرافة (كشف الهوية)', icon: '🔮', sec: nt.seerTime || 15 },
+          { key: 'knightTime', name: 'الفارس (الحماية)', icon: '🛡️', sec: nt.knightTime || 15 },
+          { key: 'wolfTime', name: 'المستذئبون (اختيار الضحية)', icon: '🐺', sec: nt.wolfTime || 25 },
+          { key: 'infectiousWolfTime', name: 'الذئب المُعدي (الإصابة بالعدوى)', icon: '☣️', sec: nt.infectiousWolfTime || 15 },
+          { key: 'witchTime', name: 'الساحرة (إكسير الحياة / السم)', icon: '🧙‍♀️', sec: nt.witchTime || 20 },
+          { key: 'hunterTime', name: 'الصياد / القاتل الليلي', icon: '🔫', sec: nt.hunterTime || 15 },
+        ];
+      }
+
+      function assignRolesFromRoomSettings(room) {
+        const cfg = ensureRoomSettings(room);
+        const pool = [];
+        WWO_SETTINGS_ROLES.forEach((r) => {
+          const count = Number(cfg.roleCounts[r.key]) || 0;
+          for (let i = 0; i < count; i++) pool.push(r.name);
+        });
+        if (!pool.length) pool.push('المستذئب', 'العرافة', 'الفارس', 'الذئب المُعدي (الإصابة)');
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        room.players.forEach((p, idx) => {
+          if (p.name === state.playerName && state.hasVip && state.preferredRole) {
+            p.role = state.preferredRole;
+          } else {
+            p.role = pool[idx % pool.length];
+          }
+        });
+      }
+
+      function startNightSequenceAuto(room) {
+        const cfg = ensureRoomSettings(room);
+        state.roomPhase = 'night';
+        state.nightTurnQueue = buildNightTurnQueue(cfg);
+        state.activeNightRoleTurn = state.nightTurnQueue.shift();
+        state.roomTimeLeftSec = state.activeNightRoleTurn.sec;
+        assignRolesFromRoomSettings(room);
+
+        appendRoomMessage({
+          type: 'system-night',
+          text: `🌙 حلّ الليل تلقائياً! يبدأ الآن ${state.activeNightRoleTurn.icon} ${state.activeNightRoleTurn.name} لمدة ${state.activeNightRoleTurn.sec} ثانية.`,
+          time: getCurrentTimeStr(),
+        });
+        renderCurrentRoom();
+      }
+
+      function advanceNightOrMorningAuto(room) {
+        const cfg = ensureRoomSettings(room);
+        if (state.roomPhase === 'morning') {
+          startNightSequenceAuto(room);
+          return;
+        }
+        if (state.nightTurnQueue.length > 0) {
+          state.activeNightRoleTurn = state.nightTurnQueue.shift();
+          state.roomTimeLeftSec = state.activeNightRoleTurn.sec;
+          appendRoomMessage({
+            type: 'system-night',
+            text: `🌙 انتقل دور الليل إلى ${state.activeNightRoleTurn.icon} ${state.activeNightRoleTurn.name} (${state.activeNightRoleTurn.sec} ثانية).`,
+            time: getCurrentTimeStr(),
+          });
+          renderCurrentRoom();
+        } else {
+          state.roomPhase = 'morning';
+          state.activeNightRoleTurn = null;
+          state.roomRoundNumber += 1;
+          state.roomTimeLeftSec = cfg.dayDurationSec || 30;
+          appendRoomMessage({
+            type: 'system-day',
+            text: `☀️ أشرق الصباح تلقائياً (الجولة #${state.roomRoundNumber}) لمدة ${formatSecondsClock(state.roomTimeLeftSec)} — النقاش مفتوح للجميع!`,
+            time: getCurrentTimeStr(),
+          });
+          renderCurrentRoom();
+        }
+      }
+
+      function startRoomPhaseTimer() {
+        clearInterval(state.roomTimerIntervalId);
+        state.roomAutoRunning = true;
+        state.roomTimerIntervalId = setInterval(() => {
+          const active = getActiveRoomObject();
+          if (!active || !state.roomAutoRunning) {
+            clearInterval(state.roomTimerIntervalId);
+            state.roomTimerIntervalId = null;
+            return;
+          }
+          if (state.roomTimeLeftSec > 1) {
+            state.roomTimeLeftSec -= 1;
+            const badge = document.getElementById('roomTimerBadge');
+            if (badge) badge.textContent = formatSecondsClock(state.roomTimeLeftSec);
+          } else {
+            advanceNightOrMorningAuto(active.room);
+          }
+        }, 1000);
+      }
+
+      function stopRoomPhaseTimer() {
+        clearInterval(state.roomTimerIntervalId);
+        state.roomTimerIntervalId = null;
+        state.roomAutoRunning = false;
+      }
+
+      function openGamesHubModal(gameKey = null) {
+        if (gameKey) state.selectedGameKey = gameKey;
+        const gKey = state.selectedGameKey;
+        const game = GAMES_DATA[gKey] || GAMES_DATA.werewolf;
+
+        const gameTabsHtml = Object.values(GAMES_DATA).map((g) => `
+          <button type="button" class="tab-btn ${g.key === gKey ? 'active' : ''}" onclick="window.AppUI.openGames('${g.key}')">
+            ${escapeHtml(g.name)}
+          </button>
+        `).join('');
+
+        const roomsHtml = game.rooms.map((rm) => {
+          const cfg = ensureRoomSettings(rm);
+          return `
+            <div class="info-box" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:900; font-size:13px; color:#fff;">${escapeHtml(rm.title)}</div>
+                <div style="font-size:11px; color:#cbd5e1;">
+                  المضيف: <strong>${escapeHtml(rm.host)}</strong> • الخصوصية: <strong style="color:#fde047;">${escapeHtml(rm.privacy)}</strong> • النهار: <strong>${formatSecondsClock(cfg.dayDurationSec)}</strong> • اللاعبون: <strong style="color:#34d399;">${rm.players.length}/${rm.maxPlayers}</strong>
+                </div>
+              </div>
+              <button type="button" class="btn btn-emerald" onclick="window.AppUI.joinRoom('${gKey}', '${rm.id}')">دخول الروم</button>
+            </div>
+          `;
+        }).join('');
+
+        openModal('🎮 الألعاب والرومات', `
+          <div class="tabs-bar">${gameTabsHtml}</div>
+          <div class="info-box">
+            <div style="font-weight:900; color:#fde047; font-size:13px;">${escapeHtml(game.name)}</div>
+            <div style="font-size:11px; color:#cbd5e1; margin:4px 0 8px;">${escapeHtml(game.desc)}</div>
+            <button type="button" class="btn btn-gold" style="width:100%; padding:9px;" onclick="window.AppUI.createAndJoinRoom('${gKey}')">
+              + إنشاء روم جديدة في ${escapeHtml(game.name)}
+            </button>
+          </div>
+          <div style="font-weight:800; font-size:12px; color:#e9d5ff;">الغرف المفتوحة حالياً:</div>
+          ${roomsHtml}
+        `);
+      }
+
+      function joinRoomById(gameKey, roomId) {
+        const game = GAMES_DATA[gameKey];
+        if (!game) return;
+        const room = game.rooms.find((r) => r.id === roomId);
+        if (!room) return;
+
+        const cfg = ensureRoomSettings(room);
+        closeModal();
+        closePlayerLongPressMenu();
+        state.currentRoom = { gameKey, roomId };
+        state.roomActiveTab = 'manage';
+        state.roomPhase = 'morning';
+        state.activeNightRoleTurn = null;
+        state.nightTurnQueue = [];
+        state.roomRoundNumber = 1;
+        state.roomTimeLeftSec = cfg.dayDurationSec || 30;
+        state.spectators = [];
+        state.spectatorsDrawerOpen = false;
+        state.roomMessages = [
+          {
+            type: 'system-day',
+            text: `☀️ بدأ النهار في "${room.title}" (${formatSecondsClock(cfg.dayDurationSec)}) — النقاش مفتوح للجميع.`,
+            time: getCurrentTimeStr(),
+          },
+        ];
+
+        const lobbyEl = document.getElementById('lobbyContainer');
+        const roomEl = document.getElementById('roomContainer');
+        if (lobbyEl) lobbyEl.style.display = 'none';
+        if (roomEl) roomEl.style.display = 'flex';
+
+        startRoomPhaseTimer();
+        renderCurrentRoom();
+        showToast(`دخلت إلى ${room.title}`, 'lobby');
+      }
+
+      /* ================= إعدادات التحكم بالغرفة (خطوة 10ث للنهار + أوقات أدوار الليل) ================= */
+      function openRoomSettingsModal(tab = null) {
+        const active = getActiveRoomObject();
+        if (!active) return;
+        const { room } = active;
+        const cfg = ensureRoomSettings(room);
+        if (tab) state.roomSettingsTab = tab;
+        const sTab = state.roomSettingsTab;
+
+        const totalRolesCount = Object.values(cfg.roleCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+        const totalNightSec = getTotalNightDurationSec(cfg);
+        let contentHtml = '';
+
+        if (sTab === 'general') {
+          contentHtml = `
+            <div class="wwo-settings-panel">
+              <div class="wwo-param-grid">
+                <div class="wwo-param-card">
+                  <div class="wwo-param-label">طوال اليوم (مدة النهار: خطوات 10ث)</div>
+                  <div class="wwo-stepper">
+                    <button type="button" class="wwo-step-btn" onclick="window.AppUI.adjustDayDuration(-10)">-</button>
+                    <span class="wwo-step-val">${formatSecondsClock(cfg.dayDurationSec)}</span>
+                    <button type="button" class="wwo-step-btn" onclick="window.AppUI.adjustDayDuration(10)">+</button>
+                  </div>
+                  <div style="font-size:10px; color:#99f6e4;">من 00:30 إلى 12:00 (+10ث / -10ث)</div>
+                </div>
+
+                <div class="wwo-param-card">
+                  <div class="wwo-param-label">دور رئيس البلدية</div>
+                  <div class="wwo-stepper">
+                    <button type="button" class="wwo-step-btn" onclick="window.AppUI.toggleMayorSetting()">-</button>
+                    <span class="wwo-step-val">${cfg.mayorRoleEnabled ? 'نعم' : 'لا'}</span>
+                    <button type="button" class="wwo-step-btn" onclick="window.AppUI.toggleMayorSetting()">+</button>
+                  </div>
+                </div>
+
+                <div class="wwo-param-card">
+                  <div class="wwo-param-label">الخصوصية</div>
+                  <div class="wwo-stepper">
+                    <button type="button" class="wwo-step-btn" onclick="window.AppUI.cycleRoomPrivacy(-1)">-</button>
+                    <span class="wwo-step-val">${escapeHtml(room.privacy || 'عام')}</span>
+                    <button type="button" class="wwo-step-btn" onclick="window.AppUI.cycleRoomPrivacy(1)">+</button>
+                  </div>
+                </div>
+
+                <div class="wwo-param-card">
+                  <div class="wwo-param-label">الحد الأقصى لعدد اللاعبين</div>
+                  <div class="wwo-stepper">
+                    <button type="button" class="wwo-step-btn" onclick="window.AppUI.adjustMaxPlayers(-1)">-</button>
+                    <span class="wwo-step-val">${room.maxPlayers || 12}</span>
+                    <button type="button" class="wwo-step-btn" onclick="window.AppUI.adjustMaxPlayers(1)">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wwo-param-card" style="flex-direction:row; justify-content:space-between;">
+                <span class="wwo-param-label">كشف الدور عند الموت</span>
+                <div class="wwo-stepper" style="width:auto;">
+                  <button type="button" class="wwo-step-btn" onclick="window.AppUI.toggleRevealDeath()">-</button>
+                  <span class="wwo-step-val">${cfg.revealRoleOnDeath ? 'مفعّل' : 'مخفي'}</span>
+                  <button type="button" class="wwo-step-btn" onclick="window.AppUI.toggleRevealDeath()">+</button>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#ccfbf1; padding-top:4px; border-top:1px solid rgba(255,255,255,0.16);">
+                <span>إجمالي وقت الليل (مجموع الأدوار): <strong>${formatSecondsClock(totalNightSec)}</strong></span>
+                <button type="button" class="btn btn-gold" onclick="window.AppUI.applySettingsAndRedistribute()">تطبيق وتوزيع الأدوار</button>
+              </div>
+            </div>
+          `;
+        } else if (sTab === 'night-timers') {
+          const nightRowsHtml = NIGHT_ROLE_TIMERS_CATALOG.map((item) => {
+            const sec = Number(cfg.nightRoleTimers[item.key]) || item.defaultSec;
+            return `
+              <div class="wwo-night-role-row">
+                <div style="flex:1; min-width:160px;">
+                  <div style="font-weight:900; font-size:12px; color:#fde047;">${item.icon} ${escapeHtml(item.name)}</div>
+                  <div style="font-size:10px; color:#cbd5e1; margin-top:2px;">${escapeHtml(item.desc)}</div>
+                </div>
+                <div class="wwo-stepper" style="width:auto;">
+                  <button type="button" class="wwo-step-btn" onclick="window.AppUI.adjustNightRoleTimer('${item.key}', -5)">-</button>
+                  <span class="wwo-step-val" style="min-width:68px;">${sec} ثانية</span>
+                  <button type="button" class="wwo-step-btn" onclick="window.AppUI.adjustNightRoleTimer('${item.key}', 5)">+</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          contentHtml = `
+            <div class="wwo-settings-panel">
+              <div style="font-size:11px; color:#ccfbf1; text-align:center;">
+                🌙 أوقات أدوار الليل المستوحاة من Werewolf Online (مجموع الليل الكامل: <strong style="color:#fde047;">${formatSecondsClock(totalNightSec)}</strong>)
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${nightRowsHtml}
+              </div>
+            </div>
+          `;
+        } else if (sTab === 'roles') {
+          const renderTeam = (teamKey, titleLabel) => {
+            const roles = WWO_SETTINGS_ROLES.filter((r) => r.team === teamKey);
+            const sum = roles.reduce((acc, r) => acc + (Number(cfg.roleCounts[r.key]) || 0), 0);
+            return `
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-radius:12px; background:rgba(7,25,33,0.88);">
+                  <span style="font-weight:900; font-size:12px; color:#fde047;">${escapeHtml(titleLabel)}</span>
+                  <span class="vip-chip" style="background:#2dd4bf; color:#042f2e;">العدد: ${sum}</span>
+                </div>
+                <div class="wwo-roles-grid">
+                  ${roles.map((r) => `
+                    <div class="wwo-role-box">
+                      <button type="button" class="wwo-info-badge" onclick="window.AppUI.showRoleInfo('${escapeHtml(r.name)}', '${escapeHtml(r.desc)}')">i</button>
+                      <div class="wwo-role-art" style="background:${r.bg};">${r.icon}</div>
+                      <div style="font-size:10px; font-weight:900; color:#f8fafc;">${escapeHtml(r.name)}</div>
+                      <div class="wwo-stepper">
+                        <button type="button" class="wwo-step-btn" onclick="window.AppUI.adjustRoleCount('${r.key}', -1)">-</button>
+                        <span class="wwo-step-val" style="min-width:28px;">${Number(cfg.roleCounts[r.key]) || 0}</span>
+                        <button type="button" class="wwo-step-btn" onclick="window.AppUI.adjustRoleCount('${r.key}', 1)">+</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          };
+
+          const eventsHtml = WWO_EVENTS_CATALOG.map((ev) => {
+            const isOn = !!cfg.events[ev.key];
+            return `
+              <div class="wwo-event-row">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:22px;">${ev.icon}</span>
+                  <div>
+                    <div style="font-weight:900; font-size:12px;">${escapeHtml(ev.name)}</div>
+                    <div style="font-size:10px; color:#fecaca;">${isOn ? 'مفعّل' : 'معطّل'}</div>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <button type="button" class="btn ${isOn ? 'btn-emerald' : 'btn-ghost'}" style="padding:5px 10px; font-size:11px;" onclick="window.AppUI.toggleRoomEvent('${ev.key}')">${isOn ? 'نعم ✓' : 'لا'}</button>
+                  <button type="button" class="wwo-info-badge" style="position:static;" onclick="window.AppUI.showRoleInfo('${escapeHtml(ev.name)}', '${escapeHtml(ev.desc)}')">i</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          contentHtml = `
+            <div class="wwo-settings-panel">
+              ${renderTeam('village', '👨‍🌾 القرويون (فريق القرية)')}
+              ${renderTeam('wolf', '🐺 الذئاب (فريق المستذئبين)')}
+              ${renderTeam('solo', '🔪 الأدوار المستقلة')}
+              <div style="font-weight:900; font-size:13px; color:#fde047; text-align:center;">⚡ الأحداث</div>
+              ${eventsHtml}
+            </div>
+          `;
+        } else {
+          contentHtml = `
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${room.players.map((p) => `
+                <div class="info-box" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                  <div style="font-weight:800; font-size:12px;">${p.avatar} ${escapeHtml(p.name)} ${p.name === room.host ? '<span style="color:#fde047;">★</span>' : ''}</div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <select class="input-field" style="width:auto; padding:5px 8px; font-size:11px;" onchange="window.AppUI.assignPlayerRoleDirectly('${p.id}', this.value)">
+                      ${WWO_SETTINGS_ROLES.map((r) => `<option value="${escapeHtml(r.name)}" ${p.role === r.name ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
+                    </select>
+                    ${p.name !== room.host ? `
+                      <button type="button" class="btn btn-gold" style="padding:5px 8px; font-size:11px;" onclick="window.AppUI.transferOwnershipById('${p.id}')">نقل الملكية</button>
+                      <button type="button" class="btn btn-rose" style="padding:5px 8px; font-size:11px;" onclick="window.AppUI.kickPlayerById('${p.id}')">طرد</button>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        openModal('⚙️ إعدادات اللعبة والتحكم بالغرفة', `
+          <div class="tabs-bar">
+            <button type="button" class="tab-btn ${sTab === 'general' ? 'active' : ''}" onclick="window.AppUI.openRoomSettings('general')">النهار والخصوصية</button>
+            <button type="button" class="tab-btn ${sTab === 'night-timers' ? 'active' : ''}" onclick="window.AppUI.openRoomSettings('night-timers')">أوقات أدوار الليل</button>
+            <button type="button" class="tab-btn ${sTab === 'roles' ? 'active' : ''}" onclick="window.AppUI.openRoomSettings('roles')">الأدوار (${totalRolesCount})</button>
+            <button type="button" class="tab-btn ${sTab === 'players' ? 'active' : ''}" onclick="window.AppUI.openRoomSettings('players')">اللاعبون</button>
+          </div>
+          ${contentHtml}
+        `);
+      }
+
+      /* ================= عرض الروم والساحة والتبويبات ================= */
+      function buildSeatVisual(player, hostName) {
+        const isHost = player.name === hostName;
+        const reaction = state.roomReactions[player.name];
+        return `
+          <div
+            class="seat-card"
+            onclick="window.AppUI.openPlayerActionMenu(event, '${escapeHtml(player.id)}')"
+            oncontextmenu="window.AppUI.openPlayerActionMenu(event, '${escapeHtml(player.id)}')"
+            title="انقر لإدارة اللاعب (تعيين دور / طرد / نقل الملكية)"
+          >
+            <div style="position:relative; display:inline-block;">
+              ${isHost ? `<span class="owner-star-badge" title="مالك الروم">★</span>` : ''}
+              <span style="font-size:24px;">${player.avatar}</span>
+              ${reaction ? `<span class="room-reaction-pop">${escapeHtml(reaction)}</span>` : ''}
+            </div>
+            <div style="font-weight:800; font-size:10px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${escapeHtml(player.name)}
+            </div>
+            <div style="font-size:9px; color:#fde047; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${escapeHtml(player.role || 'قروي')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRoomArena(game, room) {
+        const arena = document.getElementById('roomArenaContainer');
+        if (!arena) return;
+        const players = room.players;
+
+        if (game.layout === 'circle') {
+          const seatsHtml = players.map((p, idx) => {
+            const angle = -Math.PI / 2 + (2 * Math.PI * idx) / Math.max(1, players.length);
+            const leftPct = 50 + 36 * Math.cos(angle);
+            const topPct = 50 + 34 * Math.sin(angle);
+            return `<div class="circle-seat" style="left:${leftPct.toFixed(1)}%; top:${topPct.toFixed(1)}%;">${buildSeatVisual(p, room.host)}</div>`;
+          }).join('');
+
+          arena.innerHTML = `
+            <div class="circle-arena">
+              <div class="circle-center-hub">
+                <div style="font-weight:900; color:#fde047;">🐺 المستذئبين</div>
+                <div style="color:#cbd5e1; margin-top:2px;">الجولة #${state.roomRoundNumber}</div>
+                <div style="color:#34d399; margin-top:2px;">${players.length}/${room.maxPlayers || 12}</div>
+              </div>
+              ${seatsHtml}
+            </div>
+          `;
+        } else if (game.layout === 'domino') {
+          const pTop = players[1] || { id: 'e-t', name: 'أعلى', avatar: '🁣', role: 'فارغ' };
+          const pLeft = players[3] || { id: 'e-l', name: 'يسار', avatar: '🁣', role: 'فارغ' };
+          const pRight = players[2] || { id: 'e-r', name: 'يمين', avatar: '🁣', role: 'فارغ' };
+          const pBottom = players[0] || { id: 'e-b', name: 'أسفل', avatar: '🁣', role: 'فارغ' };
+
+          arena.innerHTML = `
+            <div class="domino-cross-arena">
+              <div class="domino-top" style="width:86px;">${buildSeatVisual(pTop, room.host)}</div>
+              <div class="domino-left" style="width:86px;">${buildSeatVisual(pLeft, room.host)}</div>
+              <div class="domino-board-center">🁣 طاولة الدومينو<br/>(4 اتجاهات)</div>
+              <div class="domino-right" style="width:86px;">${buildSeatVisual(pRight, room.host)}</div>
+              <div class="domino-bottom" style="width:86px;">${buildSeatVisual(pBottom, room.host)}</div>
+            </div>
+          `;
+        } else {
+          const corners = [
+            { label: 'أحمر', bg: 'rgba(153, 27, 27, 0.35)', p: players[0] },
+            { label: 'أخضر', bg: 'rgba(22, 101, 52, 0.35)', p: players[1] },
+            { label: 'أصفر', bg: 'rgba(133, 77, 14, 0.35)', p: players[2] },
+            { label: 'أزرق', bg: 'rgba(30, 58, 138, 0.35)', p: players[3] },
+          ];
+          arena.innerHTML = `
+            <div class="ludo-square-arena">
+              ${corners.map((c) => `
+                <div class="ludo-corner" style="background:${c.bg};">
+                  <div style="font-size:10px; font-weight:800;">ركن ${c.label}</div>
+                  ${buildSeatVisual(c.p || { id: `ld-${c.label}`, name: 'فارغ', avatar: '🎲', role: c.label }, room.host)}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
+      function renderRoomActiveTabPanel(game, room) {
+        const panel = document.getElementById('roomActiveTabPanel');
+        const badge = document.getElementById('roomChatCountBadge');
+        const tabManageBtn = document.getElementById('btnRoomTabManage');
+        const tabChatBtn = document.getElementById('btnRoomTabChat');
+        if (!panel) return;
+
+        const cfg = ensureRoomSettings(room);
+        if (badge) badge.textContent = String(state.roomMessages.length);
+        if (tabManageBtn) tabManageBtn.classList.toggle('active', state.roomActiveTab === 'manage');
+        if (tabChatBtn) tabChatBtn.classList.toggle('active', state.roomActiveTab === 'chat');
+
+        if (state.roomActiveTab === 'manage') {
+          const nt = cfg.nightRoleTimers;
+          panel.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <div style="font-weight:900; font-size:12px; color:#fde047;">
+                الجولة #${state.roomRoundNumber} • النهار: ${formatSecondsClock(cfg.dayDurationSec)} • الليل الكلي: ${formatSecondsClock(getTotalNightDurationSec(cfg))}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold" onclick="window.AppUI.openRoomSettings('general')">⚙️ ضبط الأوقات والأدوار</button>
+                <button type="button" class="btn btn-emerald" onclick="window.AppUI.simulateMatchWin()">🏆 فوز بالجولة (+${getMatchWinCoins()} 🪙)</button>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; font-size:10px;">
+              <div class="info-box" style="padding:6px; text-align:center;">🔮 العرافة: <strong style="color:#fde047;">${nt.seerTime}ث</strong></div>
+              <div class="info-box" style="padding:6px; text-align:center;">🛡️ الفارس: <strong style="color:#fde047;">${nt.knightTime}ث</strong></div>
+              <div class="info-box" style="padding:6px; text-align:center;">🐺 الذئب: <strong style="color:#fde047;">${nt.wolfTime}ث</strong></div>
+              <div class="info-box" style="padding:6px; text-align:center;">☣️ المُعدي: <strong style="color:#fde047;">${nt.infectiousWolfTime}ث</strong></div>
+              <div class="info-box" style="padding:6px; text-align:center;">🧙‍♀️ الساحرة: <strong style="color:#fde047;">${nt.witchTime}ث</strong></div>
+              <div class="info-box" style="padding:6px; text-align:center;">🔫 الصياد: <strong style="color:#fde047;">${nt.hunterTime}ث</strong></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              ${room.players.map((p) => `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px 8px; border-radius:12px; background:#020617; border:1px solid rgba(148,163,184,0.2);">
+                  <div style="font-size:11px; font-weight:800;">${p.avatar} ${escapeHtml(p.name)} ${p.name === room.host ? '<span style="color:#fde047;">★ مالك</span>' : ''}</div>
+                  <span style="font-size:10px; color:#c4b5fd;">${escapeHtml(p.role || 'قروي')}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          const isNight = state.roomPhase === 'night';
+          const mePlayer = room.players.find((p) => p.name === state.playerName);
+          const myRole = (mePlayer && mePlayer.role) || state.preferredRole;
+          const isNightActive = ['المستذئب', 'الذئب المُعدي (الإصابة)', 'العرافة', 'الفارس', 'الساحرة', 'الصياد'].includes(myRole);
+          const locked = isNight && !isNightActive;
+
+          const feedHtml = state.roomMessages.map((m) => {
+            if (m.type === 'system-night') return `<div class="room-system-msg night">${escapeHtml(m.text)} (${escapeHtml(m.time)})</div>`;
+            if (m.type === 'system-day') return `<div class="room-system-msg day">${escapeHtml(m.text)} (${escapeHtml(m.time)})</div>`;
+            if (m.type === 'system-info') return `<div class="room-system-msg info">${escapeHtml(m.text)} (${escapeHtml(m.time)})</div>`;
+            return `
+              <div class="room-player-msg ${m.isMine ? 'mine' : ''}">
+                <div style="display:flex; justify-content:space-between;">
+                  <strong style="color:#fde047; font-size:11px;">${escapeHtml(m.sender)} [${escapeHtml(m.role || 'لاعب')}]</strong>
+                  <span style="font-size:10px; color:#94a3b8;">${escapeHtml(m.time)}</span>
+                </div>
+                <div style="margin-top:3px;">${escapeHtml(m.text)}</div>
+              </div>
+            `;
+          }).join('');
+
+          panel.innerHTML = `
+            <div style="font-size:11px; font-weight:800; color:${!isNight ? '#fef08a' : '#c7d2fe'};">
+              ${!isNight
+                ? `☀️ وقت النهار (${formatSecondsClock(state.roomTimeLeftSec)}): النقاش مفتوح للجميع.`
+                : isNightActive
+                ? `🌙 دور الليل النشط (${state.activeNightRoleTurn ? state.activeNightRoleTurn.name : 'الليل'}): يمكنك إرسال همسة ليلية.`
+                : `🌙 وقت الليل: الدردشة العامة مقفلة تلقائياً حتى عودة الصباح.`}
+            </div>
+            <div id="roomChatFeedBox" class="room-chat-feed">${feedHtml}</div>
+            <div style="display:flex; gap:6px;">
+              <input id="inputRoomChatMessage" type="text" class="input-field" placeholder="${locked ? 'مقفلة في الليل حتى الصباح...' : 'اكتب رسالة في الروم...'}" ${locked ? 'disabled' : ''} onkeydown="if(event.key==='Enter') window.AppUI.sendRoomChatMsg()" />
+              <button type="button" class="btn btn-emerald" ${locked ? 'disabled' : ''} onclick="window.AppUI.sendRoomChatMsg()">إرسال</button>
+            </div>
+          `;
+          const fb = document.getElementById('roomChatFeedBox');
+          if (fb) fb.scrollTop = fb.scrollHeight;
+        }
+      }
+
+      function renderCurrentRoom() {
+        const active = getActiveRoomObject();
+        if (!active) return;
+        const { game, room } = active;
+        const cfg = ensureRoomSettings(room);
+
+        const titleEl = document.getElementById('roomHeaderTitle');
+        const metaEl = document.getElementById('roomHeaderMeta');
+        if (titleEl) titleEl.textContent = room.title;
+        if (metaEl) metaEl.textContent = `${game.name} • المضيف: ${room.host} ★ • ${room.privacy} • النهار ${formatSecondsClock(cfg.dayDurationSec)}`;
+
+        const alertBar = document.getElementById('spectatorAlertBar');
+        const alertCount = document.getElementById('spectatorAlertCount');
+        const drawer = document.getElementById('spectatorsDrawer');
+        const drawerList = document.getElementById('spectatorsDrawerList');
+
+        if (alertBar && alertCount) {
+          alertBar.style.display = state.spectators.length > 0 ? 'flex' : 'none';
+          alertCount.textContent = String(state.spectators.length);
+        }
+        if (drawer && drawerList) {
+          drawer.style.display = state.spectatorsDrawerOpen && state.spectators.length > 0 ? 'block' : 'none';
+          drawerList.innerHTML = state.spectators.map((sp) => `
+            <div style="display:flex; justify-content:space-between; font-size:11px; padding:4px 6px; border-radius:8px; background:#020617;">
+              <span>${sp.avatar} ${escapeHtml(sp.name)}</span>
+              <span style="color:#c4b5fd;">مشاهد</span>
+            </div>
+          `).join('');
+        }
+
+        const vipStatusText = document.getElementById('roomVipStatusText');
+        if (vipStatusText) {
+          vipStatusText.textContent = state.hasVip
+            ? `👑 VIP مفعّل • الفوز: x3 (${getMatchWinCoins()} عملة) • فرصة الدور: ${calculateVipRoleChance()}%`
+            : `الوضع العادي • الفوز: ${getMatchWinCoins()} عملة`;
+        }
+
+        const phaseBar = document.getElementById('roomPhaseStatusBar');
+        const phaseText = document.getElementById('roomPhaseSummaryText');
+        const timerBadge = document.getElementById('roomTimerBadge');
+        const autoToggleBtn = document.getElementById('btnStartAutoMatch');
+
+        if (phaseBar && phaseText && timerBadge) {
+          timerBadge.textContent = formatSecondsClock(state.roomTimeLeftSec);
+          if (state.roomPhase === 'morning') {
+            phaseBar.className = 'room-phase-banner morning';
+            phaseText.textContent = `☀️ وقت النهار (الجولة #${state.roomRoundNumber}) — ينتقل تلقائياً لأدوار الليل عند انتهاء العداد`;
+          } else {
+            phaseBar.className = 'room-phase-banner night';
+            const turnLabel = state.activeNightRoleTurn
+              ? `${state.activeNightRoleTurn.icon} ${state.activeNightRoleTurn.name}`
+              : 'أدوار الليل';
+            phaseText.textContent = `🌙 وقت الليل — الدور النشط: ${turnLabel}`;
+          }
+        }
+        if (autoToggleBtn) {
+          autoToggleBtn.textContent = state.roomAutoRunning ? '⏸ إيقاف المؤقت' : '▶ تشغيل المؤقت';
+        }
+
+        renderRoomArena(game, room);
+        renderRoomActiveTabPanel(game, room);
+      }
+
+      /* ================= واجهة API العامة المربوطة مباشرة بـ window ================= */
+      window.AppUI = {
+        openAvatars: openAvatarPickerModal,
+        openProfile: openProfileModal,
+        openFriends: openFriendsModal,
+        openOnline: openOnlinePlayersModal,
+        openClan: openClanModal,
+        openShop: openShopModal,
+        openGames: openGamesHubModal,
+        openVip: openVipModal,
+        openLeaderboard: openLeaderboardModal,
+        openQuests: openQuestsModal,
+        openRoomSettings: openRoomSettingsModal,
+        closeModal,
+
+        pickAvatar(id) {
+          const av = AVATARS.find((a) => a.id === id);
+          if (!av) return;
+          if (av.vipOnly && !state.hasVip) {
+            showToast('هذه الصورة الرمزية حصرية لأعضاء VIP', 'modal');
+            return;
+          }
+          if (!state.unlockedAvatarIds.includes(id)) {
+            if (state.coins < av.priceCoins) {
+              showToast('رصيد العملات الصفراء غير كافٍ', 'modal');
+              return;
+            }
+            state.coins -= av.priceCoins;
+            state.unlockedAvatarIds.push(id);
+          }
+          state.selectedAvatarId = id;
+          syncAllUI();
+          openAvatarPickerModal();
+          showToast(`تم اختيار صورة: ${av.name}`, 'modal');
+        },
+
+        savePlayerName() {
+          const inp = document.getElementById('inputNewPlayerName');
+          const val = inp ? inp.value.trim() : '';
+          if (!val) {
+            showToast('يرجى إدخال اسم صالح', 'modal');
+            return;
+          }
+          const oldName = state.playerName;
+          state.playerName = val;
+          const active = getActiveRoomObject();
+          if (active && active.room.host === oldName) active.room.host = val;
+          syncAllUI();
+          openProfileModal();
+          showToast('تم حفظ اسم اللاعب', 'modal');
+        },
+
+        filterFriendsLive(val) {
+          state.friendSearchText = val;
+          const resBox = document.getElementById('liveFriendSearchResults');
+          if (resBox) resBox.innerHTML = renderFriendSearchMatchesHtml();
+        },
+
+        inviteFriend(name) {
+          if (!state.sentFriendInvites.includes(name)) state.sentFriendInvites.push(name);
+          advanceDailyQuest('dq2', 1);
+          const resBox = document.getElementById('liveFriendSearchResults');
+          if (resBox) resBox.innerHTML = renderFriendSearchMatchesHtml();
+          showToast(`تم إرسال دعوة صداقة إلى ${name}`, 'modal');
+        },
+
+        openFriendChat(id) {
+          state.activeChatFriendId = id;
+          openFriendsModal('chat');
+        },
+
+        sendDirectFriendMsg() {
+          const fr = state.friends.find((f) => f.id === state.activeChatFriendId);
+          const inp = document.getElementById('inputDirectFriendMsg');
+          const txt = inp ? inp.value.trim() : '';
+          if (!fr || !txt) return;
+          fr.messages.push({ sender: 'me', text: txt, time: getCurrentTimeStr() });
+          advanceDailyQuest('dq2', 1);
+          openFriendsModal('chat');
+        },
+
+        sendRoomInviteToFriend(id) {
+          const fr = state.friends.find((f) => f.id === id);
+          if (!fr) return;
+          fr.messages.push({ sender: 'me', text: '🎮 أرسلت لك دعوة للانضمام إلى الروم!', time: getCurrentTimeStr() });
+          showToast(`تم إرسال دعوة الروم إلى ${fr.name}`, 'modal');
+        },
+
+        handleFriendRequest(reqId, accept) {
+          const req = state.incomingRequests.find((r) => r.id === reqId);
+          if (!req) return;
+          state.incomingRequests = state.incomingRequests.filter((r) => r.id !== reqId);
+          if (accept) {
+            state.friends.unshift({
+              id: `fr-${Date.now()}`,
+              name: req.name,
+              avatar: req.avatar,
+              status: 'متصل الآن',
+              messages: [{ sender: 'them', text: 'شكراً لقبول الصداقة!', time: getCurrentTimeStr() }],
+            });
+          }
+          syncAllUI();
+          openFriendsModal('requests');
+          showToast(accept ? `تم قبول ${req.name}` : 'تم رفض الطلب', 'modal');
+        },
+
+        claimClanSupport() {
+          state.coins += 25;
+          syncAllUI();
+          showToast('حصلت على +25 عملة صفراء من العشيرة', 'modal');
+        },
+
+        buyOrEquipAvatarFrame(id) {
+          const fr = AVATAR_FRAMES.find((x) => x.id === id);
+          if (!fr) return;
+          if (!state.unlockedAvatarFrameIds.includes(id)) {
+            if (state.diamonds < fr.priceDiamonds) {
+              showToast('رصيد الألماس غير كافٍ', 'modal');
+              return;
+            }
+            state.diamonds -= fr.priceDiamonds;
+            state.unlockedAvatarFrameIds.push(id);
+          }
+          state.selectedAvatarFrameId = id;
+          syncAllUI();
+          openShopModal('avatar-frames');
+          showToast(`تم تفعيل ${fr.name}`, 'modal');
+        },
+
+        buyOrEquipProfileFrame(id) {
+          const pf = PROFILE_FRAMES.find((x) => x.id === id);
+          if (!pf) return;
+          if (!state.unlockedProfileFrameIds.includes(id)) {
+            if (state.diamonds < pf.priceDiamonds) {
+              showToast('تحتاج إلى 500 ألماسة', 'modal');
+              return;
+            }
+            state.diamonds -= pf.priceDiamonds;
+            state.unlockedProfileFrameIds.push(id);
+          }
+          state.selectedProfileFrameId = id;
+          syncAllUI();
+          openShopModal('profile-frames');
+          showToast(`تم تفعيل ${pf.name}`, 'modal');
+        },
+
+        startAd30s() {
+          if (state.adsWatchedToday >= state.maxAdsPerDay || state.adCountdownSeconds > 0) return;
+          state.adCountdownSeconds = 30;
+          openVipModal();
+          clearInterval(state.adTimerIntervalId);
+          state.adTimerIntervalId = setInterval(() => {
+            state.adCountdownSeconds -= 1;
+            if (state.adCountdownSeconds > 0) {
+              const btn = document.getElementById('btnStartAd30s');
+              if (btn) btn.textContent = `جاري عرض الإعلان... متبقي ${state.adCountdownSeconds} ثانية`;
+            } else {
+              clearInterval(state.adTimerIntervalId);
+              state.adTimerIntervalId = null;
+              state.adCountdownSeconds = 0;
+              state.adsWatchedToday += 1;
+              state.diamonds += state.diamondsPerAd;
+              syncAllUI();
+              openVipModal();
+              showToast(`حصلت على +${state.diamondsPerAd} ألماس!`, 'modal');
+            }
+          }, 1000);
+        },
+
+        buyVipMembership() {
+          if (state.diamonds < 250) {
+            showToast('تحتاج إلى 250 ألماسة لتفعيل VIP', 'modal');
+            return;
+          }
+          state.diamonds -= 250;
+          state.hasVip = true;
+          state.vipDaysLeft += 30;
+          if (!state.unlockedAvatarFrameIds.includes('frame-vip')) state.unlockedAvatarFrameIds.push('frame-vip');
+          state.selectedAvatarFrameId = 'frame-vip';
+          syncAllUI();
+          openVipModal();
+          showToast('تم تفعيل عضوية VIP بنجاح!', 'modal');
+        },
+
+        buyDiamondPack(amt) {
+          state.diamonds += Number(amt) || 0;
+          syncAllUI();
+          openVipModal();
+          showToast(`تم شحن +${amt} ألماسة`, 'modal');
+        },
+
+        progressDailyQuest(id) {
+          advanceDailyQuest(id, 1);
+          openQuestsModal('daily');
+        },
+
+        claimDailyQuest(id) {
+          const q = state.dailyQuests.find((x) => x.id === id);
+          if (!q || q.claimed || q.progress < q.target) return;
+          q.claimed = true;
+          const rew = applyRewardWithVipBonus(q.rewardCoins, q.rewardDiamonds);
+          syncAllUI();
+          openQuestsModal('daily');
+          showToast(`استلمت +${rew.earnedCoins} 🪙 و +${rew.earnedDiamonds} 💎`, 'modal');
+        },
+
+        progressWeeklyQuest(id) {
+          const q = state.rotatingWeeklyQuests.find((x) => x.id === id);
+          if (q && !q.claimed) q.progress = Math.min(q.target, q.progress + 2);
+          openQuestsModal('weekly');
+        },
+
+        claimWeeklyQuest(id) {
+          const q = state.rotatingWeeklyQuests.find((x) => x.id === id);
+          if (!q || q.claimed || q.progress < q.target) return;
+          q.claimed = true;
+          const rew = applyRewardWithVipBonus(q.rewardCoins, q.rewardDiamonds);
+          syncAllUI();
+          openQuestsModal('weekly');
+          showToast(`استلمت +${rew.earnedCoins} 🪙 و +${rew.earnedDiamonds} 💎`, 'modal');
+        },
+
+        rotateWeeklyQuests() {
+          state.weeklyCycle += 1;
+          state.rotatingWeeklyQuests = [
+            { id: `wq3-${state.weeklyCycle}`, title: `العب 3 مباريات (الأسبوع #${state.weeklyCycle})`, progress: 0, target: 3, rewardCoins: 180, rewardDiamonds: 15, claimed: false },
+            { id: `wq20-${state.weeklyCycle}`, title: `العب 20 مباراة (الأسبوع #${state.weeklyCycle})`, progress: 0, target: 20, rewardCoins: 450, rewardDiamonds: 40, claimed: false },
+          ];
+          openQuestsModal('weekly');
+        },
+
+        progress1000Quest() {
+          state.milestone1000Quest.progress = Math.min(1000, state.milestone1000Quest.progress + 2);
+          openQuestsModal('milestones');
+        },
+
+        claim1000Quest() {
+          const m = state.milestone1000Quest;
+          if (m.claimed || m.progress < m.target) return;
+          m.claimed = true;
+          if (!state.unlockedAvatarIds.includes(m.rareAvatarId)) state.unlockedAvatarIds.push(m.rareAvatarId);
+          state.selectedAvatarId = m.rareAvatarId;
+          const rew = applyRewardWithVipBonus(m.rewardCoins, m.rewardDiamonds);
+          syncAllUI();
+          openQuestsModal('milestones');
+          showToast(`استلمت الصورة النادرة 🐉، +${rew.earnedCoins} 🪙 و +${rew.earnedDiamonds} 💎`, 'modal');
+        },
+
+        progressWolfQuest() {
+          const tier = state.wolfEliminationTiers[state.wolfEliminationTierIndex];
+          if (tier) tier.progress = Math.min(tier.target, tier.progress + 2);
+          openQuestsModal('milestones');
+        },
+
+        evolveWolfQuest() {
+          const tier = state.wolfEliminationTiers[state.wolfEliminationTierIndex];
+          if (!tier || tier.progress < tier.target) return;
+          const rew = applyRewardWithVipBonus(tier.rewardCoins, tier.rewardDiamonds);
+          if (state.wolfEliminationTierIndex < state.wolfEliminationTiers.length - 1) {
+            state.wolfEliminationTierIndex += 1;
+          } else {
+            state.wolfEliminationTiers.push({
+              target: tier.target + 100,
+              progress: 0,
+              rewardCoins: tier.rewardCoins + 900,
+              rewardDiamonds: tier.rewardDiamonds + 80,
+              bonusText: 'أسطورة المستذئبين',
+            });
+            state.wolfEliminationTierIndex += 1;
+          }
+          syncAllUI();
+          openQuestsModal('milestones');
+          showToast(`استلمت +${rew.earnedCoins} 🪙 و +${rew.earnedDiamonds} 💎 وتطورت المهمة!`, 'modal');
+        },
+
+        createAndJoinRoom(gKey) {
+          const game = GAMES_DATA[gKey];
+          if (!game) return;
+          const av = AVATARS.find((a) => a.id === state.selectedAvatarId) || AVATARS[0];
+          const maxP = gKey === 'werewolf' ? 12 : 4;
+          const newRoom = {
+            id: `${gKey}-${Date.now()}`,
+            title: `روم ${state.playerName} #${game.rooms.length + 1}`,
+            host: state.playerName,
+            privacy: 'الأصدقاء',
+            maxPlayers: maxP,
+            settings: createDefaultRoomSettings(maxP),
+            players: [
+              { id: `${Date.now()}-1`, name: state.playerName, avatar: av.emoji, role: state.preferredRole },
+              { id: `${Date.now()}-2`, name: 'Takichi_05', avatar: '🐺', role: 'العرافة' },
+              { id: `${Date.now()}-3`, name: 'Mahmoud_Dz', avatar: '🦉', role: 'الفارس' },
+              { id: `${Date.now()}-4`, name: 'Noor_Loup', avatar: '🐱', role: 'الذئب المُعدي (الإصابة)' },
+            ],
+          };
+          game.rooms.unshift(newRoom);
+          joinRoomById(gKey, newRoom.id);
+        },
+
+        joinRoom: joinRoomById,
+
+        leaveRoom() {
+          stopRoomPhaseTimer();
+          closePlayerLongPressMenu();
+          state.currentRoom = null;
+          document.getElementById('roomContainer').style.display = 'none';
+          document.getElementById('lobbyContainer').style.display = 'flex';
+          showToast('عدت إلى الردهة الرئيسية', 'lobby');
+        },
+
+        addSpectator() {
+          const idx = state.spectators.length + 1;
+          state.spectators.push({ name: `مشاهد_${idx}`, avatar: '👁️' });
+          renderCurrentRoom();
+          showToast(`انضم مشاهد_${idx} للمشاهدة`, 'lobby');
+        },
+
+        toggleSpectators() {
+          state.spectatorsDrawerOpen = !state.spectatorsDrawerOpen;
+          renderCurrentRoom();
+        },
+
+        toggleOtherVip() {
+          state.otherVipCountInRoom = (state.otherVipCountInRoom + 1) % 4;
+          renderCurrentRoom();
+        },
+
+        toggleAutoTimer() {
+          if (state.roomAutoRunning) {
+            stopRoomPhaseTimer();
+            renderCurrentRoom();
+            showToast('تم إيقاف المؤقت مؤقتاً', 'lobby');
+          } else {
+            startRoomPhaseTimer();
+            renderCurrentRoom();
+            showToast('تم تشغيل المؤقت التلقائي', 'lobby');
+          }
+        },
+
+        switchRoomTab(tab) {
+          state.roomActiveTab = tab;
+          renderCurrentRoom();
+        },
+
+        /* ضبط مدة النهار بـ 10 ثوانٍ من 00:30 (30ث) حتى 12:00 (720ث) */
+        adjustDayDuration(deltaSec) {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const cfg = ensureRoomSettings(active.room);
+          const next = Math.max(30, Math.min(720, (Number(cfg.dayDurationSec) || 30) + deltaSec));
+          cfg.dayDurationSec = next;
+          if (state.roomPhase === 'morning') state.roomTimeLeftSec = next;
+          renderCurrentRoom();
+          openRoomSettingsModal('general');
+        },
+
+        adjustNightRoleTimer(roleTimerKey, deltaSec) {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const cfg = ensureRoomSettings(active.room);
+          const cur = Number(cfg.nightRoleTimers[roleTimerKey]) || 15;
+          cfg.nightRoleTimers[roleTimerKey] = Math.max(5, Math.min(90, cur + deltaSec));
+          renderCurrentRoom();
+          openRoomSettingsModal('night-timers');
+        },
+
+        toggleMayorSetting() {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const cfg = ensureRoomSettings(active.room);
+          cfg.mayorRoleEnabled = !cfg.mayorRoleEnabled;
+          cfg.roleCounts.mayor = cfg.mayorRoleEnabled ? 1 : 0;
+          openRoomSettingsModal('general');
+        },
+
+        cycleRoomPrivacy(step) {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const list = ['عام', 'الأصدقاء', 'خاص'];
+          const idx = list.indexOf(active.room.privacy);
+          active.room.privacy = list[(idx + step + list.length) % list.length];
+          renderCurrentRoom();
+          openRoomSettingsModal('general');
+        },
+
+        adjustMaxPlayers(delta) {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const next = Math.max(4, Math.min(16, (active.room.maxPlayers || 12) + delta));
+          active.room.maxPlayers = next;
+          ensureRoomSettings(active.room).maxPlayers = next;
+          renderCurrentRoom();
+          openRoomSettingsModal('general');
+        },
+
+        toggleRevealDeath() {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const cfg = ensureRoomSettings(active.room);
+          cfg.revealRoleOnDeath = !cfg.revealRoleOnDeath;
+          openRoomSettingsModal('general');
+        },
+
+        adjustRoleCount(roleKey, delta) {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const cfg = ensureRoomSettings(active.room);
+          cfg.roleCounts[roleKey] = Math.max(0, Math.min(8, (Number(cfg.roleCounts[roleKey]) || 0) + delta));
+          openRoomSettingsModal('roles');
+        },
+
+        toggleRoomEvent(eventKey) {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const cfg = ensureRoomSettings(active.room);
+          cfg.events[eventKey] = !cfg.events[eventKey];
+          openRoomSettingsModal('roles');
+        },
+
+        showRoleInfo(name, desc) {
+          showToast(`ℹ️ ${name}: ${desc}`, 'modal');
+        },
+
+        applySettingsAndRedistribute() {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const cfg = ensureRoomSettings(active.room);
+          assignRolesFromRoomSettings(active.room);
+          appendRoomMessage({
+            type: 'system-info',
+            text: `⚙️ تم حفظ الإعدادات (النهار: ${formatSecondsClock(cfg.dayDurationSec)} • الليل الكلي: ${formatSecondsClock(getTotalNightDurationSec(cfg))}) وتوزيع الأدوار.`,
+            time: getCurrentTimeStr(),
+          });
+          renderCurrentRoom();
+          showToast('تم حفظ البارامترات وتوزيع الأدوار بنجاح', 'modal');
+        },
+
+        assignPlayerRoleDirectly(playerId, newRole) {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const p = active.room.players.find((item) => item.id === playerId);
+          if (!p) return;
+          p.role = newRole;
+          if (p.name === state.playerName) state.preferredRole = newRole;
+          renderCurrentRoom();
+          showToast(`تم تعيين دور (${newRole}) لـ ${p.name}`, 'modal');
+        },
+
+        transferOwnershipById(playerId) {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const target = active.room.players.find((item) => item.id === playerId);
+          if (!target) return;
+          active.room.host = target.name;
+          appendRoomMessage({
+            type: 'system-info',
+            text: `👑 تم نقل ملكية الروم إلى ${target.name} ★`,
+            time: getCurrentTimeStr(),
+          });
+          renderCurrentRoom();
+          openRoomSettingsModal('players');
+          showToast(`تم نقل الملكية إلى ${target.name}`, 'modal');
+        },
+
+        kickPlayerById(playerId) {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const target = active.room.players.find((item) => item.id === playerId);
+          if (!target) return;
+          active.room.players = active.room.players.filter((item) => item.id !== playerId);
+          appendRoomMessage({
+            type: 'system-info',
+            text: `🚫 تم طرد ${target.name} من الروم.`,
+            time: getCurrentTimeStr(),
+          });
+          renderCurrentRoom();
+          openRoomSettingsModal('players');
+          showToast(`تم طرد ${target.name} من الروم`, 'modal');
+        },
+
+        openPlayerActionMenu(event, playerId) {
+          if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const target = active.room.players.find((p) => p.id === playerId);
+          if (!target) return;
+
+          state.longPressTargetPlayerId = playerId;
+          const menu = document.getElementById('playerLongPressMenu');
+          const label = document.getElementById('longPressTargetLabel');
+          if (!menu || !label) return;
+
+          label.textContent = `إدارة اللاعب: ${target.name}`;
+          const x = event && event.clientX ? event.clientX : 140;
+          const y = event && event.clientY ? event.clientY : 240;
+          menu.style.left = `${Math.max(12, Math.min(window.innerWidth - 225, x - 90))}px`;
+          menu.style.top = `${Math.max(12, Math.min(window.innerHeight - 175, y))}px`;
+          menu.classList.add('open');
+        },
+
+        openAssignRoleForTarget() {
+          const pid = state.longPressTargetPlayerId;
+          closePlayerLongPressMenu();
+          const active = getActiveRoomObject();
+          if (!active || !pid) return;
+          const target = active.room.players.find((p) => p.id === pid);
+          if (!target) return;
+
+          openModal(`تعيين دور لـ ${target.name}`, `
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${WWO_SETTINGS_ROLES.map((r) => `
+                <button type="button" class="btn ${target.role === r.name ? 'btn-gold' : 'btn-ghost'}" style="width:100%;" onclick="window.AppUI.confirmAssignRole('${pid}', '${escapeHtml(r.name)}')">
+                  ${r.icon} ${escapeHtml(r.name)}
+                </button>
+              `).join('')}
+            </div>
+          `);
+        },
+
+        confirmAssignRole(pid, roleName) {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const target = active.room.players.find((p) => p.id === pid);
+          if (!target) return;
+          target.role = roleName;
+          if (target.name === state.playerName) state.preferredRole = roleName;
+          closeModal();
+          renderCurrentRoom();
+          showToast(`تم تعيين دور (${roleName}) لـ ${target.name}`, 'lobby');
+        },
+
+        kickTargetPlayer() {
+          const pid = state.longPressTargetPlayerId;
+          closePlayerLongPressMenu();
+          if (!pid) return;
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const target = active.room.players.find((p) => p.id === pid);
+          if (!target) return;
+          active.room.players = active.room.players.filter((p) => p.id !== pid);
+          appendRoomMessage({ type: 'system-info', text: `🚫 تم طرد ${target.name} من الروم.`, time: getCurrentTimeStr() });
+          renderCurrentRoom();
+          showToast(`تم طرد ${target.name} من الروم`, 'lobby');
+        },
+
+        transferOwnershipToTarget() {
+          const pid = state.longPressTargetPlayerId;
+          closePlayerLongPressMenu();
+          if (!pid) return;
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const target = active.room.players.find((p) => p.id === pid);
+          if (!target) return;
+          active.room.host = target.name;
+          appendRoomMessage({ type: 'system-info', text: `👑 تم نقل ملكية الروم إلى ${target.name} ★`, time: getCurrentTimeStr() });
+          renderCurrentRoom();
+          showToast(`تم نقل الملكية إلى ${target.name} ★`, 'lobby');
+        },
+
+        openRoleChance() {
+          if (!state.hasVip) {
+            openModal('فرصة للحصول على دور', `
+              <div class="info-box" style="text-align:center; border-color:rgba(244,63,94,0.65);">
+                <div style="font-weight:900; font-size:15px; color:#fb7185;">هذه الميزة مخصصة للاعبي VIP</div>
+                <p style="font-size:12px; color:#cbd5e1; margin:8px 0 12px;">فعّل VIP لتتمكن من اختيار الدور المفضل بنسبة مخففة.</p>
+                <button type="button" class="btn btn-gold" style="width:100%;" onclick="window.AppUI.openVip()">الانتقال إلى VIP</button>
+              </div>
+            `);
+            return;
+          }
+          const chance = calculateVipRoleChance();
+          openModal('فرصة للحصول على دور', `
+            <div style="background:#5b6b8c; border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+              <div style="text-align:center; font-weight:900; font-size:13px; color:#fca5a5;">هذه الميزة مخصصة للاعبي VIP • نسبة مخففة: ${chance}%</div>
+              <div class="vip-role-grid">
+                ${VIP_ROLE_CATALOG.map((r) => `
+                  <button type="button" class="vip-role-tile ${state.preferredRole === r.name ? 'selected' : ''}" style="background:${r.bg};" onclick="window.AppUI.selectVipPreferredRole('${escapeHtml(r.name)}')">
+                    <span style="font-size:22px;">${r.icon}</span>
+                    <span style="font-size:10px; font-weight:900;">${escapeHtml(r.name)}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <button type="button" class="btn btn-ghost" style="width:100%; background:#3b4254;" onclick="window.AppUI.closeModal()">إغلاق</button>
+            </div>
+          `);
+        },
+
+        selectVipPreferredRole(roleName) {
+          state.preferredRole = roleName;
+          const active = getActiveRoomObject();
+          if (active) {
+            const me = active.room.players.find((p) => p.name === state.playerName);
+            if (me) me.role = roleName;
+          }
+          renderCurrentRoom();
+          this.openRoleChance();
+          showToast(`تم اختيار الدور: ${roleName}`, 'modal');
+        },
+
+        openRoomEmojis() {
+          if (!state.hasVip) {
+            openModal('رموز تعبيرية داخل اللعبة', `
+              <div class="info-box" style="text-align:center; border-color:rgba(244,63,94,0.65);">
+                <div style="font-weight:900; font-size:15px; color:#fb7185;">هذه الميزة مخصصة للاعبي VIP</div>
+                <button type="button" class="btn btn-gold" style="width:100%; margin-top:10px;" onclick="window.AppUI.openVip()">تفعيل VIP الآن</button>
+              </div>
+            `);
+            return;
+          }
+          openModal('هذه الميزة مخصصة للاعبي VIP', `
+            <div class="vip-emoji-grid">
+              ${VIP_EMOJIS_LIST.map((em) => `
+                <button type="button" class="vip-emoji-btn" onclick="window.AppUI.sendVipEmojiInRoom('${escapeHtml(em)}')">${escapeHtml(em)}</button>
+              `).join('')}
+            </div>
+          `);
+        },
+
+        sendVipEmojiInRoom(em) {
+          state.roomReactions[state.playerName] = em;
+          appendRoomMessage({
+            type: 'player',
+            sender: state.playerName,
+            role: state.preferredRole,
+            text: `أرسل رمز VIP: ${em}`,
+            time: getCurrentTimeStr(),
+            isMine: true,
+          });
+          closeModal();
+          renderCurrentRoom();
+          setTimeout(() => {
+            delete state.roomReactions[state.playerName];
+            if (state.currentRoom) renderCurrentRoom();
+          }, 3500);
+        },
+
+        simulateMatchWin() {
+          const winCoins = getMatchWinCoins();
+          state.coins += winCoins;
+          advanceDailyQuest('dq1', 1);
+          appendRoomMessage({
+            type: 'system-info',
+            text: `🏆 انتهت الجولة! حصل ${state.playerName} على +${winCoins} عملة صفراء.`,
+            time: getCurrentTimeStr(),
+          });
+          syncAllUI();
+          showToast(`فزت وحصلت على +${winCoins} عملة صفراء!`, 'lobby');
+        },
+
+        sendRoomChatMsg() {
+          const active = getActiveRoomObject();
+          if (!active) return;
+          const inp = document.getElementById('inputRoomChatMessage');
+          const txt = inp ? inp.value.trim() : '';
+          if (!txt) return;
+          const me = active.room.players.find((p) => p.name === state.playerName);
+          const myRole = (me && me.role) || state.preferredRole;
+          appendRoomMessage({
+            type: 'player',
+            sender: state.playerName,
+            role: myRole,
+            text: state.roomPhase === 'night' ? `🌙 [همسة ليلية] ${txt}` : txt,
+            time: getCurrentTimeStr(),
+            isMine: true,
+          });
+          advanceDailyQuest('dq2', 1);
+          renderRoomActiveTabPanel(active.game, active.room);
+        },
+      };
+
+      document.addEventListener('click', (e) => {
+        const menu = document.getElementById('playerLongPressMenu');
+        if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !e.target.closest('.seat-card')) {
+          closePlayerLongPressMenu();
+        }
+      });
+
+      syncAllUI();
+    })();
+  </script>
+</body>
+</html>
